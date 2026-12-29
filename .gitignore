@@ -9,11 +9,6 @@ __pycache__/
 data/
 logs/
 
-# Personal interview prep (kept local, not published)
-guia/
-docs/INTERVIEW_QA.md
-docs/DEMO_SCRIPT.md
-
 # Editor / OS
 .vscode/
 .DS_Store

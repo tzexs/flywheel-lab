@@ -56,7 +56,7 @@ Direct invocations: `uv run python -m generator [--config path] [--output dir]`,
 `cd dbt && DBT_PROFILES_DIR=. uv run dbt build --target prod --vars '{start_date: "2026-11-20", end_date: "2026-11-20"}'`
 (needs `FLYWHEEL_DATA_DIR` set; the Makefile sets it).
 
-Hands-on exercises with real expected outputs: `docs/LAB.md` (20 min). Demo: `docs/DEMO_SCRIPT.md`; Q&A: `docs/INTERVIEW_QA.md` (both local only, git-ignored). Keep their numbers in sync
+Hands-on exercises with real expected outputs: `docs/LAB.md` (20 min). Keep its numbers in sync
 when the generator or models change.
 
 ## Conventions
