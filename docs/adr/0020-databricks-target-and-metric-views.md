@@ -42,7 +42,7 @@ Details:
 - **Costs:** the serverless warehouse is 2X-Small with a 10-minute auto-stop, and the job has no schedule.
 
 ## Alternatives considered
-- *A separate Databricks repo / branch*: two copies of the models would drift, and the interview story would be "I rewrote it". One codebase shows that the engine is a deployment detail.
+- *A separate Databricks repo / branch*: two copies of the models would drift, and the story would become "I rewrote it". One codebase shows that the engine is a deployment detail.
 - *Generate the metric views from `metrics.yml`*: one source of truth, but a generator is cleverness the owner must explain. The views are hand-written YAML (the thing to show), and parity tests make drift impossible to miss.
 - *Auto Loader / Lakeflow Declarative Pipelines for bronze*: the Databricks-native ingestion, but it would replace the M1 connectors instead of reusing them. This is the next step in production (see README "Limitations").
 - *Only Lakeflow Jobs, no Airflow*: possible with the bundle, but GYG's published setup is Airflow + Cosmos, so both are kept.

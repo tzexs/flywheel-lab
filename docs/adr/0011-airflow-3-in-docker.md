@@ -38,7 +38,7 @@ Airflow, how files are shared with the host, and what a "daily run" means.
   - `max_active_runs=1`: days run in order, so incremental windows never overlap.
 
 ## Alternatives considered
-- *Astro CLI*: less YAML, but one more tool to install and explain, and it hides the compose file the interview may ask about.
+- *Astro CLI*: less YAML, but one more tool to install and explain, and it hides the compose file a reviewer may want to read.
 - *One environment, with dbt installed next to Airflow*: simpler image, but pin conflicts were visible right away (fastapi).
 - *Cosmos `ExecutionMode.VIRTUALENV`*: creates a virtualenv per task at runtime. That is slower, and it needs network access during runs.
 

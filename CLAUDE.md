@@ -2,7 +2,7 @@
 
 ## Goal
 A mini Growth data platform for a fictional travel-experiences marketplace,
-built as an interview portfolio project. It answers one business question:
+built as a portfolio project. It answers one business question:
 "Did the new ranking algorithm increase revenue per visitor, and how much did
 it cost to acquire those visitors?" All data is synthetic.
 
@@ -115,5 +115,5 @@ when the generator or models change.
 | 4 | M4 experimentation | ✅ done |
 | 5 | M5 conversational analytics | ✅ done (LLM benchmark 98%, run 2) |
 | 6 | M6 Spark debugger | ✅ done |
-| 7 | CI, README, docs, cleanup | ✅ done (workflow not run on GitHub: not a git repo) |
+| 7 | CI, README, docs, cleanup | ✅ done (GitHub Actions green) |
 | 8 | Databricks: UC bronze, dbt-databricks, metric views, bundle, 4 Genie agents | ✅ done (run on workspace 2026-12-26: parity 33/33, job green; Genie agents 2026-12-27: 4/4 ≥ 90%; Slack app answers, via the old Growth space) |

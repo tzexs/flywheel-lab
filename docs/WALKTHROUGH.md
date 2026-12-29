@@ -59,7 +59,7 @@ make generate        # ~5 s, writes data/landing and data/mock_ads_api
 make test            # 31 tests, ~11 s
 ```
 
-### Shortcuts taken in phase 1 (say these honestly)
+### Shortcuts taken in phase 1
 - Every visitor searches at least once; real traffic has many non-searchers.
 - Every campaign spends every day; no paused campaigns or budget caps.
 - A repeated search returns an identical ranking (real rankers have some
@@ -148,7 +148,7 @@ make dbt-dev-defer   # only changed models; unchanged parents read from prod
 uv run python scripts/draft_column_docs.py --dry-run   # undocumented columns
 ```
 
-### Shortcuts taken in phase 2 (say these honestly)
+### Shortcuts taken in phase 2
 - The mock Ads API has no auth, rate limits or GAQL; retries exist but the mock never fails.
 - Ingestion is hand-written to show the mechanism; production would load Google/Meta Ads
   with an ingestion tool (Fivetran, Airbyte, dlt). One repo instead of several. See ADR 0010.
@@ -205,7 +205,7 @@ make demo-late-data      # P4, about 5 minutes
 make airflow-down
 ```
 
-### Shortcuts taken in phase 3 (say these honestly)
+### Shortcuts taken in phase 3
 - LocalExecutor on one machine, with no login on the UI: local only.
 - DuckDB forces dbt tasks to run one at a time (pool). The schedule and sensors are realistic; the throughput is not.
 - Each dbt task starts dbt and parses the project again. Cosmos's partial-parse cache helps; `ExecutionMode.WATCHER` or a warehouse with real concurrency would help more.
@@ -243,7 +243,7 @@ make experiment-validate   # PySpark vs statsmodels on a 3,000-visitor sample
 make spark-jobs            # bad vs fixed join, event logs in data/spark-events/
 ```
 
-### Shortcuts taken in phase 4 (say these honestly)
+### Shortcuts taken in phase 4
 - p-values and CIs use the normal approximation (as statsmodels does for cluster SEs). With 21k clusters, t vs z makes no difference.
 - No covariates (CUPED), no multiple-testing correction across the 3 metrics, no sequential testing.
 - Results are written with delta-rs from the driver (3 rows), not with Delta-Spark.
@@ -277,7 +277,7 @@ make benchmark                                                     # determinist
 make ask Q="What was ROAS for Meta Ads last month?"               # needs ANTHROPIC_API_KEY
 ```
 
-### Shortcuts taken in phase 5 (say these honestly)
+### Shortcuts taken in phase 5
 - **LLM benchmark:** run 1: 35/40 = 88% (all misses were over-cautious RED, never a wrong number); after fixing the agent instructions, run 2: 39/40 = 98% (`claude-opus-5-5`, ~US$ 1.50 per run). The last miss (g16) is fixed and covered by a scripted-model test, not yet re-measured with the LLM. The answers are logged in `logs/benchmark_answers.jsonl` to debug misses.
 - `metrics.yml` is a small, homemade semantic layer. Production would use dbt's Semantic Layer (MetricFlow) or warehouse semantic views (Snowflake semantic views, Databricks metric views).
 - The privacy guard is a regex plus the router's judgement, not a data classification policy.
@@ -308,7 +308,7 @@ make debug-spark LOG=bad_skewed_join     # profile + diagnosis of one app's newe
 ```
 Then in Claude Code: *"use the spark-debugger skill on bad_skewed_join and agents/spark_debugger/bad_jobs/skewed_join.py"*.
 
-### Shortcuts taken in phase 6 (say these honestly)
+### Shortcuts taken in phase 6
 - Only the rule-based pre-diagnosis is evaluated automatically (4/4). The skill's diffs and explanations are reviewed by hand (ADR 0019).
 - Local mode: one executor (the driver), 4 cores. There are no executor-loss, network or dynamic-allocation problems to find.
 - The jobs multiply rows (`crossJoin(range(N))`) to make problems measurable on small data.
@@ -321,7 +321,7 @@ Then in Claude Code: *"use the spark-debugger skill on bad_skewed_join and agent
   - lint + `make ci`: generate, ingest, dbt on the 10% sampled `ci` target (the dbt check) and on full data (about 20 s), pytest, offline benchmark checks, statsmodels validation, debugger eval;
   - the DAG integrity tests inside the Airflow image;
   - the LLM benchmark, only when the `ANTHROPIC_API_KEY` secret exists.
-- `make ci` runs the same steps locally. The workflow itself has not run on GitHub yet: the project is not a git repository.
+- `make ci` runs the same steps locally, and the GitHub Actions workflow runs them on every push.
 - **Fresh-clone check** (a copy without `data/`, `.venv` or dbt artifacts):
   - the quickstart `setup → generate → ingest → dbt → test → experiment → benchmark → eval-debugger` took 239 s;
   - then `make ci` took 206 s and passed.

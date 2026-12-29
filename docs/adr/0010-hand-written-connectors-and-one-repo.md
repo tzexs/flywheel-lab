@@ -4,7 +4,7 @@
 
 ## Context
 Two choices in this project differ from how a production Growth data team
-would usually work, and an interviewer will reasonably ask about both:
+would usually work, and a reviewer will reasonably ask about both:
 
 1. **Ingestion is our own Python code** (`ingestion/connectors/`), not an
    ingestion tool. Real teams load standard SaaS APIs such as Google Ads and
@@ -66,7 +66,7 @@ in a single pull request and a single CI run.
 ## Alternatives considered
 - **dlt for the ads sources.** Closest to production, and still runs locally for
   free. Rejected for this project: the connector logic would become library
-  calls, and the interview goal is to explain that logic line by line.
+  calls, and the goal is to make that logic readable line by line.
 - **Separate repositories now.** That is more realistic. It would also add
   cross-repo versioning and CI for one person's portfolio. The import-free
   boundaries show the same design at a lower cost.

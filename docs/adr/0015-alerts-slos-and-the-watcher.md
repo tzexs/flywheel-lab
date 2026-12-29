@@ -25,7 +25,7 @@ Airflow 3 removed the old `sla` / `sla_miss_callback` feature. A WARN from dbt n
 - **Watcher.** A task with `trigger_rule=one_failed`, downstream of the sensors and work tasks, that fails when it runs. Without it, a run whose model failed would end "success", because its last tasks (`check_slo`, `report_dbt_results`) run on all_done and succeed.
 
 ## Alternatives considered
-- *Airflow 3.1+ Deadline Alerts*: the new built-in replacement for SLAs. It is closer to the platform, but newer, and it hides the rule the interview asks about. A 30-line task that is unit-tested is easier to explain.
+- *Airflow 3.1+ Deadline Alerts*: the new built-in replacement for SLAs. It is closer to the platform, but newer, and it hides the rule a reviewer would want to read. A 30-line task that is unit-tested is easier to explain.
 - *dbt tests with `error` severity everywhere*: noisy builds. WARN plus an alert keeps the pipeline running and still tells a person (ADR 0008).
 
 ## Consequences
