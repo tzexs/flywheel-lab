@@ -328,7 +328,6 @@ Then in Claude Code: *"use the spark-debugger skill on bad_skewed_join and agent
 - **The fresh run caught two real problems, both fixed:**
   - On the 10% sample, the skewed join is too small to show skew. That is why CI also builds full data for the Spark steps.
   - The agent's "is this number backed?" check rejected honest rounding of small values (ROAS 0.905 → 0.9). It now accepts rounding to 2+ decimals or 3+ significant digits, with a test that wrong numbers are still rejected.
-- A 10-minute demo script and a Q&A file are kept locally (git-ignored).
 
 ## 9. Databricks as a second engine (`dbx/`, `semantic/databricks/`, `databricks.yml`) — phase 8
 

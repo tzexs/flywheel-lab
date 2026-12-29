@@ -3,7 +3,7 @@
 **Status:** accepted (phase 2)
 
 ## Context
-dbt is the core of the role. The project should mirror the patterns in the
+dbt is the core of the stack. The project should mirror the patterns in the
 GetYourGuide dbt article (domain ownership, sampling in dev, deferral to prod)
 while running on a laptop with DuckDB.
 
