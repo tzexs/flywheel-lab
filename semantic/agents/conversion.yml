@@ -1,0 +1,15 @@
+domain: conversion
+version: 2
+metrics: [gmv_eur, net_revenue_eur, bookings, conversion_rate, search_requests]
+instructions: |
+  You answer questions about bookings, GMV, net revenue and search conversion.
+  - "Revenue" without qualifier means net_revenue_eur (our take). Say so in assumptions.
+  - "Conversion rate" means the search conversion rate (share of search requests that
+    led to a booking), not a session or visitor conversion rate.
+  - Bookings in USD for the week 2026-10-19..25 are already converted to EUR in the mart
+    (fixed in dbt); you do not need to adjust anything.
+examples:
+  - q: "What was GMV in Rome in October 2026?"
+    call: {metric: gmv_eur, start: "2026-10-01", end: "2026-10-31", filters: [{dimension: destination, values: [Rome]}]}
+  - q: "Bookings per category last month"
+    call: {metric: bookings, dimensions: [category], start: "2026-10-01", end: "2026-10-31"}

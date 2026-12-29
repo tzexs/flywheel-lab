@@ -1,0 +1,21 @@
+# Unity Catalog metric view: flywheel.semantic.mv_search
+version: 1.1
+comment: Search requests and their outcomes. Owner conversion-analytics.
+source: ${catalog}.marts.fct_ranking_requests
+fields:
+  - name: period_date
+    expr: request_date
+  - name: period_week
+    expr: CAST(DATE_TRUNC('WEEK', request_date) AS DATE)
+  - name: period_month
+    expr: CAST(DATE_TRUNC('MONTH', request_date) AS DATE)
+  - name: destination
+    expr: destination
+measures:
+  - name: conversion_rate
+    # DOUBLE, not 1.0: Spark averages a DECIMAL(2,1) literal into DECIMAL(6,5), which rounds.
+    expr: AVG(CASE WHEN booked THEN CAST(1 AS DOUBLE) ELSE CAST(0 AS DOUBLE) END)
+    comment: Search conversion rate, the share of search requests that led to a booking.
+  - name: search_requests
+    expr: COUNT(1)
+    comment: Number of search requests.

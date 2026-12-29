@@ -1,0 +1,85 @@
+# Synthetic data generator configuration.
+# Everything here is fictional. Changing `seed` or any volume parameter changes
+# the data; the planted-problem tests (generator/tests/) are tuned for these values.
+
+seed: 42
+start_date: "2026-09-01"
+days: 90                       # 2026-09-01 .. 2026-11-29 inclusive
+
+volumes:
+  visitors: 40000
+  activities: 2000
+  campaigns_per_platform: 12
+
+# Destination popularity. Rome is deliberately dominant (P2: skewed join key).
+destinations:
+  Rome: 0.48
+  Barcelona: 0.07
+  Paris: 0.07
+  London: 0.06
+  Amsterdam: 0.05
+  Lisbon: 0.05
+  Berlin: 0.05
+  Prague: 0.04
+  Vienna: 0.04
+  Dubai: 0.04
+  New York: 0.03
+  Istanbul: 0.02
+
+countries: {DE: 0.25, US: 0.18, GB: 0.14, FR: 0.10, ES: 0.09, IT: 0.09, NL: 0.07, CH: 0.04, AT: 0.04}
+devices: {mobile: 0.62, desktop: 0.31, tablet: 0.07}
+acquisition_channels: {organic: 0.35, google_ads: 0.25, meta_ads: 0.15, direct: 0.15, email: 0.10}
+
+sessions:
+  mean_return_sessions: 1.6     # extra sessions per visitor (geometric)
+  mean_days_between: 9.0        # exponential gap between sessions
+
+search:
+  intents_per_visitor_mean: 1.0 # extra distinct search intents per visitor (Poisson)
+  # Requests per visitor are heavy-tailed: 1 + floor(pareto(shape) * scale).
+  # Most visitors search a few times, a few search the same thing many times.
+  requests_pareto_shape: 1.15
+  requests_pareto_scale: 2.5
+  max_requests_per_visitor: 400
+
+# P1: ranking experiment. Variant B uses a slightly better ranker (less noise).
+experiment:
+  experiment_id: rank_v2
+  start_date: "2026-10-01"
+  end_date: "2026-11-11"
+  ranker_noise_control: 1.30
+  ranker_noise_treatment: 1.28
+
+clicks:
+  position_decay: 0.75          # examination probability = decay ** position
+  click_prob_by_relevance: [0.02, 0.10, 0.25, 0.45]
+
+bookings:
+  book_prob_by_relevance: [0.005, 0.02, 0.05, 0.09]
+  non_search_bookings_share: 0.10   # bookings with no request_id (e.g. app deep links)
+  take_rate_min: 0.18
+  take_rate_max: 0.28
+
+# P5: one week where part of the bookings is recorded in USD (values in USD,
+# while the column names still say _eur).
+currency_mixup:
+  week_start: "2026-10-19"
+  week_end: "2026-10-25"
+  usd_share: 0.40
+
+# P3: share of ad spend rows that reference a campaign missing from `campaigns`.
+ad_spend:
+  orphan_row_share: 0.02
+
+# P4: product events for this date land late.
+late_arrival:
+  date: "2026-11-20"
+  normal_arrival_hour: 1        # files normally land at 01:00 UTC the next day
+  scheduled_run_hour: 3         # the daily ingestion run starts at 03:00 UTC the next day
+  late_arrival_hour: 11         # this date's files land at 11:00 UTC the next day
+
+crm:
+  subscribed_share: 0.30
+  emails_per_week: 1.0
+  open_rate: 0.25
+  click_rate_given_open: 0.15

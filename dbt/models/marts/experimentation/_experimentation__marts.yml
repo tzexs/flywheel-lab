@@ -1,0 +1,64 @@
+version: 2
+
+models:
+  - name: fct_experiment_exposures
+    description: >
+      Grain: one row per (experiment, visitor). A visitor is exposed by their first
+      search request during the experiment. Also written as Parquet for M4.
+    columns:
+      - name: exposure_id
+        description: experiment_id:visitor_id. Unique, so a visitor cannot be in two variants.
+        data_tests: [unique, not_null]
+      - name: experiment_id
+        description: Experiment id (rank_v2).
+        data_tests: [not_null]
+      - name: visitor_id
+        description: Exposed visitor (the randomization unit).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_visitors'), field: visitor_id}
+      - name: variant
+        description: A (control) or B (treatment).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ["A", "B"]}
+      - name: first_exposure_at
+        description: Timestamp of the first request in the experiment.
+      - name: first_exposure_date
+        description: Date of the first exposure.
+      - name: n_requests
+        description: Search requests the visitor made during the experiment.
+
+  - name: fct_experiment_visitor_outcomes
+    description: >
+      Grain: one row per (experiment, visitor). Outcomes from the first exposure
+      until the experiment's last day. Visitor-level metric source for M4.
+    columns:
+      - name: exposure_id
+        description: experiment_id:visitor_id.
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments: {to: ref('fct_experiment_exposures'), field: exposure_id}
+      - name: experiment_id
+        description: Experiment id.
+      - name: visitor_id
+        description: Exposed visitor.
+      - name: variant
+        description: A (control) or B (treatment).
+      - name: first_exposure_at
+        description: Timestamp of the first exposure.
+      - name: n_requests
+        description: Search requests during the experiment.
+      - name: n_bookings
+        description: Bookings (any source) after first exposure and before the experiment ended.
+      - name: booked
+        description: True when n_bookings > 0.
+      - name: gmv_eur
+        description: GMV in EUR of those bookings.
+      - name: revenue_eur
+        description: Net revenue in EUR of those bookings (0 when none).
+        data_tests: [not_null]

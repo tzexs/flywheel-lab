@@ -1,0 +1,26 @@
+# Thresholds for the Spark debugger's rule-based pre-diagnosis (diagnose.py, SKILL.md).
+# Visible and tunable on purpose: change a number here, re-run `make eval-debugger`.
+
+# Stages shorter than this are ignored by every rule (startup, tiny metadata jobs).
+min_stage_seconds: 1.0
+
+# 1. Infrastructure / configuration (checked first)
+infrastructure:
+  # A stage that reads shuffle data with fewer tasks than available cores leaves
+  # cores idle: spark.sql.shuffle.partitions (or a coalesce) is too low.
+  min_shuffle_tasks_per_core: 1.0
+
+# 2. Spark execution
+execution:
+  skew_p95_over_median: 5.0      # spec: skew if p95/median > 5
+  skew_max_over_median: 5.0      # with few tasks p95 ~ max; either ratio flags skew
+  spill_bytes: 10_000_000        # memory + disk spill in one stage (10 MB)
+  gc_share: 0.20                 # GC time / executor run time in one stage
+
+# 3. Code
+code:
+  # Physical plan nodes that mean rows go through a Python worker (a Python UDF).
+  python_udf_nodes: [BatchEvalPython, ArrowEvalPython]
+  # Joins that multiply rows on a skewed key are caught as skew above; a cartesian
+  # product has its own node.
+  cartesian_nodes: [CartesianProduct, BroadcastNestedLoopJoin]

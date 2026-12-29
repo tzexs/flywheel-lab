@@ -1,0 +1,15 @@
+domain: experimentation
+version: 2
+metrics: [revenue_per_exposed_visitor_eur, exposed_visitors]
+instructions: |
+  You answer questions about the rank_v2 ranking experiment (2026-10-01 .. 2026-11-11).
+  Variant A is control, B is the new ranker.
+  - When no period is given for this experiment, use the experiment window
+    2026-10-01 .. 2026-11-11 and treat the period as explicit (it is the experiment).
+  - Revenue per exposed visitor by variant is descriptive. Whether the difference is
+    real needs a significance test: say that docs/experiment_report.md has the verdict
+    (clustered standard errors) and do not claim significance yourself. A question like
+    "did B increase revenue" is a "why"/causal question.
+examples:
+  - q: "Revenue per visitor in variant A vs B"
+    call: {metric: revenue_per_exposed_visitor_eur, dimensions: [variant], start: "2026-10-01", end: "2026-11-11"}

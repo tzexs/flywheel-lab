@@ -1,0 +1,48 @@
+# Which ingestion task publishes each dbt source (a bronze table), and how long
+# the transformation DAGs may wait for it.
+#
+# Read by:
+#   - airflow/dags/ingestion.py: builds one ingestion DAG per `dag_id`, with
+#     [wait_for_<connector>] -> load_<connector> -> publish_<connector> per source.
+#   - DbtDagExtended: for every model reading a source, adds an ExternalTaskSensor on
+#     `publish_<connector>` in `dag_id`, upstream of that model.
+#
+# `connector` is the ingestion connector (`python -m ingestion --source <connector>`).
+# `landing` is set for daily files: the load first waits for
+# data/landing/<landing>/date=<ds>/ to exist (the file "lands"; P4 is a late landing).
+#
+# Timeouts: one default, overridable per source. A single sensor config for every
+# source was a limitation in the GetYourGuide setup (see docs/adr/0013); here the late
+# product files get more time than the ads API, which is either up or failing.
+
+defaults:
+  timeout_minutes: 240        # how long a transformation DAG waits for a source
+  poke_interval_seconds: 60
+  landing_timeout_minutes: 600   # how long a load waits for its landing file
+  # Sources with a landing file wait 660 = 600 for the file + 60 to load and publish it.
+
+cross_dag_refs:              # sensors on models owned by another transformation DAG
+  # Must outlast the longest source wait plus the upstream DAG's build (60 min margin):
+  # 660 + 60. It was 480 (03:00 + 8 h = 11:00), which expired the very minute the P4
+  # files land, so acquisition, retention and experimentation failed on that day.
+  # test_flywheel_logic.py::test_each_wait_outlasts_the_one_before_it pins the rule.
+  timeout_minutes: 720
+  poke_interval_seconds: 60
+
+sources:
+  # --- acquisition: mock Google / Meta Ads APIs (no landing file) ---
+  google_ads.campaigns:        {dag_id: growth_acquisition_ingestion, connector: google_ads_campaigns, timeout_minutes: 120}
+  google_ads.campaign_metrics: {dag_id: growth_acquisition_ingestion, connector: google_ads_campaign_metrics, timeout_minutes: 120}
+  meta_ads.campaigns:          {dag_id: growth_acquisition_ingestion, connector: meta_ads_campaigns, timeout_minutes: 120}
+  meta_ads.insights:           {dag_id: growth_acquisition_ingestion, connector: meta_ads_insights, timeout_minutes: 120}
+
+  # --- conversion: product event files (P4: they can land at 11:00 instead of 01:00) ---
+  product.activities:      {dag_id: growth_conversion_ingestion, connector: product_activities}
+  product.visitors:        {dag_id: growth_conversion_ingestion, connector: product_visitors, landing: visitors, timeout_minutes: 660}
+  product.sessions:        {dag_id: growth_conversion_ingestion, connector: product_sessions, landing: sessions, timeout_minutes: 660}
+  product.search_requests: {dag_id: growth_conversion_ingestion, connector: product_search_requests, landing: search_requests, timeout_minutes: 660}
+  product.clicks:          {dag_id: growth_conversion_ingestion, connector: product_clicks, landing: clicks, timeout_minutes: 660}
+  product.bookings:        {dag_id: growth_conversion_ingestion, connector: product_bookings, landing: bookings, timeout_minutes: 660}
+
+  # --- retention: CRM email export ---
+  crm.emails:              {dag_id: growth_retention_ingestion, connector: crm_emails, landing: crm_emails, timeout_minutes: 660}

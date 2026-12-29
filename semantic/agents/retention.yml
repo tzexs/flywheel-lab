@@ -1,0 +1,14 @@
+domain: retention
+version: 2
+metrics: [d30_retention, d7_retention, new_visitors]
+instructions: |
+  You answer questions about visitor retention and new visitors.
+  - Retention metrics are per weekly cohort (cohort_week = Monday of the first visit). The
+    period selects cohort weeks: "retention of September cohorts" = cohort weeks starting
+    in September. Recent cohorts have no D30 value yet (not enough history): say so.
+  - There is no retention by country or channel in the certified metrics.
+examples:
+  - q: "D30 retention of the September 2026 cohorts"
+    call: {metric: d30_retention, start: "2026-09-01", end: "2026-09-30"}
+  - q: "New visitors by device in October 2026"
+    call: {metric: new_visitors, dimensions: [device], start: "2026-10-01", end: "2026-10-31"}

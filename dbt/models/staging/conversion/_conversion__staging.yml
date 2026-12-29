@@ -1,0 +1,88 @@
+version: 2
+
+models:
+  - name: stg_product__visitors
+    description: Visitors (first visit, device, country, acquisition channel). Sampled in non-prod.
+    columns:
+      - name: visitor_id
+        data_tests: [unique, not_null]
+      - name: acquisition_channel
+        data_tests:
+          - accepted_values:
+              arguments: {values: ["organic", "google_ads", "meta_ads", "direct", "email"]}
+
+  - name: stg_product__sessions
+    description: Sessions with their entry channel and campaign. Sampled in non-prod.
+    columns:
+      - name: session_id
+        data_tests: [unique, not_null]
+      - name: visitor_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_product__visitors'), field: visitor_id}
+      - name: channel
+        data_tests:
+          - accepted_values:
+              arguments: {values: ["organic", "google_ads", "meta_ads", "direct", "email"]}
+
+  - name: stg_product__search_requests
+    description: Search requests with the ranked results and hidden relevance labels. Sampled in non-prod.
+    columns:
+      - name: request_id
+        data_tests: [unique, not_null]
+      - name: visitor_id
+        data_tests: [not_null]
+      - name: session_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_product__sessions'), field: session_id}
+      - name: variant
+        data_tests:
+          - accepted_values:
+              arguments: {values: ["A", "B"]}
+
+  - name: stg_product__clicks
+    description: Clicks on search results. Sampled through their request in non-prod.
+    columns:
+      - name: click_id
+        description: request_id + position (a request can have one click per position).
+        data_tests: [unique, not_null]
+      - name: request_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_product__search_requests'), field: request_id}
+      - name: position
+        data_tests:
+          - accepted_values:
+              arguments: {values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], quote: false}
+
+  - name: stg_product__bookings
+    description: >
+      Bookings with amounts normalized to EUR (P5). Upstream sends amounts in the
+      booking currency in columns named *_eur; we keep the originals and convert with
+      the daily rate from the fx_rates seed.
+    columns:
+      - name: booking_id
+        data_tests: [unique, not_null]
+      - name: request_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_product__search_requests'), field: request_id}
+      - name: original_currency
+        data_tests:
+          - accepted_values:
+              arguments: {values: ["EUR", "USD"]}
+      - name: fx_rate_to_eur
+        description: Rate used for the conversion. Null would mean a missing rate for that day.
+        data_tests: [not_null]
+      - name: gmv_eur
+        data_tests: [not_null]
+
+  - name: stg_product__activities
+    description: Activity catalog snapshot.
+    columns:
+      - name: activity_id
+        data_tests: [unique, not_null]

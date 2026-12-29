@@ -1,0 +1,44 @@
+# Unity Catalog metric view: flywheel.semantic.mv_acquisition
+# ROAS and CAC divide numbers from three different facts. A metric view has one source,
+# so the source is a conformed (date, platform) grain: one UNION ALL of the three facts.
+# The ratios are then a ratio of sums over that grain, exactly like query_builder's
+# num/den join, never an average of daily ratios.
+version: 1.1
+comment: Spend, attributed revenue and new paid customers per day and platform. Owner marketing-analytics.
+source: |
+  SELECT spend_date AS period_date, platform, spend_eur,
+         CAST(NULL AS DOUBLE) AS attributed_net_revenue_eur, CAST(NULL AS INT) AS new_paid_customer
+  FROM ${catalog}.marts.fct_ad_spend_daily
+  UNION ALL
+  SELECT booking_date, attributed_platform, NULL, net_revenue_eur, NULL
+  FROM ${catalog}.marts.fct_attribution_last_touch
+  WHERE is_attributed
+  UNION ALL
+  SELECT CAST(first_booking_at AS DATE), acquisition_channel, NULL, NULL, 1
+  FROM ${catalog}.marts.dim_visitors
+  WHERE is_booker AND acquisition_channel IN ('google_ads', 'meta_ads')
+fields:
+  - name: period_date
+    expr: period_date
+  - name: period_week
+    expr: CAST(DATE_TRUNC('WEEK', period_date) AS DATE)
+  - name: period_month
+    expr: CAST(DATE_TRUNC('MONTH', period_date) AS DATE)
+  - name: platform
+    expr: platform
+measures:
+  - name: ad_spend_eur
+    expr: SUM(spend_eur)
+    comment: Paid media spend, in EUR (same as mv_ad_spend, at platform grain).
+  - name: attributed_net_revenue_eur
+    expr: SUM(attributed_net_revenue_eur)
+    comment: Net revenue of bookings attributed to a paid touch (last touch, 7 days).
+  - name: new_paid_customers
+    expr: COUNT(new_paid_customer)
+    comment: Visitors acquired by a paid channel whose first booking happened in the period.
+  - name: roas
+    expr: SUM(attributed_net_revenue_eur) / NULLIF(SUM(spend_eur), 0)
+    comment: Return on ad spend, attributed net revenue divided by ad spend.
+  - name: cac_eur
+    expr: SUM(spend_eur) / NULLIF(COUNT(new_paid_customer), 0)
+    comment: Customer acquisition cost, ad spend divided by new paid customers, in EUR.

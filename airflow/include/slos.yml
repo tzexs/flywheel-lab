@@ -1,0 +1,21 @@
+# Service level objectives: by when each DAG run must be finished.
+#
+# `minutes_after_schedule`: deadline = the run's scheduled time (03:00 UTC the day after
+# the data's day, i.e. data_interval_end) + this many minutes. Example: conversion
+# transformations for 2026-11-20 must finish by 2026-11-21 05:00 UTC.
+#
+# The last task of every DAG (`check_slo`) compares the finish time with the deadline
+# and sends an alert on a miss. Rules:
+#   - scheduled runs: deadline from the schedule, as above;
+#   - manual runs: deadline from when the run started (same number of minutes), and
+#     `{"slo_minutes": N}` in the run conf overrides it (the P4 demo uses 2 minutes);
+#   - backfills: not checked (re-running last month is late by definition).
+
+growth_acquisition_ingestion: 45
+growth_conversion_ingestion: 45          # P4: files landing at 11:00 miss this
+growth_retention_ingestion: 45
+growth_acquisition_transformations: 120
+growth_conversion_transformations: 120
+growth_retention_transformations: 150
+growth_experimentation_transformations: 150
+growth_experimentation_analysis: 180

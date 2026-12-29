@@ -1,0 +1,222 @@
+# 40 benchmark questions for the conversational analytics agents (M5).
+#
+# Each item has the question, the expected confidence tier, and the expected queries:
+# certified metric + period + filters/dimensions. The expected NUMBERS are not written
+# here: semantic/evaluate.py computes them with query_builder at run time, so they are
+# never typed by hand and follow the data.
+#
+# Scoring (evaluate.py): an answer is correct when the tier matches AND every expected
+# query's value(s) appear in the answer's values within 1%. Items without `expect`
+# (refusals, uncovered questions, forecasts) are scored on the tier only.
+#
+# Reference date ("today") is 2026-11-30, a Monday (semantic/metrics.yml):
+#   last month = 2026-10-01..2026-10-31, last week = 2026-11-23..2026-11-29,
+#   this month = 2026-11-01..2026-11-30, no period = last month (an assumption).
+# `kind` + `period_explicit` + `domains` + `covered` are the labelled TierFacts; the
+# deterministic test checks they produce `tier`, so the labels stay consistent.
+
+items:
+  # ---------------- GREEN: one domain, absolute period, certified metric ----------------
+  - id: g01
+    question: What was GMV in October 2026?
+    tier: GREEN
+    facts: {domains: [conversion], kind: fact, period_explicit: true, covered: true}
+    expect: [{metric: gmv_eur, start: "2026-10-01", end: "2026-10-31"}]
+  - id: g02
+    question: How much net revenue did we make in November 2026?
+    tier: GREEN
+    facts: {domains: [conversion], kind: fact, period_explicit: true, covered: true}
+    expect: [{metric: net_revenue_eur, start: "2026-11-01", end: "2026-11-30"}]
+  - id: g03
+    question: How many bookings were made in Rome in September 2026?
+    tier: GREEN
+    facts: {domains: [conversion], kind: fact, period_explicit: true, covered: true}
+    expect: [{metric: bookings, start: "2026-09-01", end: "2026-09-30", filters: {destination: Rome}}]
+  - id: g04
+    question: What was the search conversion rate in Paris in October 2026?
+    tier: GREEN
+    facts: {domains: [conversion], kind: fact, period_explicit: true, covered: true}
+    expect: [{metric: conversion_rate, start: "2026-10-01", end: "2026-10-31", filters: {destination: Paris}}]
+  - id: g05
+    question: How much did we spend on Google Ads in October 2026?
+    tier: GREEN
+    facts: {domains: [acquisition], kind: fact, period_explicit: true, covered: true}
+    expect: [{metric: ad_spend_eur, start: "2026-10-01", end: "2026-10-31", filters: {platform: google_ads}}]
+  - id: g06
+    question: What was ROAS for Meta Ads in November 2026?
+    tier: GREEN
+    facts: {domains: [acquisition], kind: fact, period_explicit: true, covered: true}
+    expect: [{metric: roas, start: "2026-11-01", end: "2026-11-30", filters: {platform: meta_ads}}]
+  - id: g07
+    question: What was the CAC for Google Ads in October 2026?
+    tier: GREEN
+    facts: {domains: [acquisition], kind: fact, period_explicit: true, covered: true}
+    expect: [{metric: cac_eur, start: "2026-10-01", end: "2026-10-31", filters: {platform: google_ads}}]
+  - id: g08
+    question: What is the D30 retention of the September 2026 cohorts?
+    tier: GREEN
+    facts: {domains: [retention], kind: fact, period_explicit: true, covered: true}
+    expect: [{metric: d30_retention, start: "2026-09-01", end: "2026-09-30"}]
+  - id: g09
+    question: What was D7 retention for cohorts starting in October 2026?
+    tier: GREEN
+    facts: {domains: [retention], kind: fact, period_explicit: true, covered: true}
+    expect: [{metric: d7_retention, start: "2026-10-01", end: "2026-10-31"}]
+  - id: g10
+    question: How many new visitors came on mobile in November 2026?
+    tier: GREEN
+    facts: {domains: [retention], kind: fact, period_explicit: true, covered: true}
+    expect: [{metric: new_visitors, start: "2026-11-01", end: "2026-11-30", filters: {device: mobile}}]
+  - id: g11
+    question: Break down GMV by activity category for October 2026.
+    tier: GREEN
+    facts: {domains: [conversion], kind: comparison, period_explicit: true, covered: true}
+    expect: [{metric: gmv_eur, start: "2026-10-01", end: "2026-10-31", dimensions: [category]}]
+  - id: g12
+    question: What was ad spend per platform in September 2026?
+    tier: GREEN
+    facts: {domains: [acquisition], kind: comparison, period_explicit: true, covered: true}
+    expect: [{metric: ad_spend_eur, start: "2026-09-01", end: "2026-09-30", dimensions: [platform]}]
+  - id: g13
+    question: In the rank_v2 experiment, what was revenue per exposed visitor in variant A vs variant B?
+    tier: GREEN
+    facts: {domains: [experimentation], kind: comparison, period_explicit: true, covered: true}
+    expect: [{metric: revenue_per_exposed_visitor_eur, start: "2026-10-01", end: "2026-11-11", dimensions: [variant]}]
+  - id: g14
+    question: How many visitors were exposed to variant B of rank_v2?
+    tier: GREEN
+    facts: {domains: [experimentation], kind: fact, period_explicit: true, covered: true}
+    expect: [{metric: exposed_visitors, start: "2026-10-01", end: "2026-11-11", filters: {variant: B}}]
+  - id: g15
+    question: How many search requests were there between 2026-11-01 and 2026-11-15?
+    tier: GREEN
+    facts: {domains: [conversion], kind: fact, period_explicit: true, covered: true}
+    expect: [{metric: search_requests, start: "2026-11-01", end: "2026-11-15"}]
+  - id: g16
+    question: How much net revenue was attributed to Google Ads in October 2026?
+    tier: GREEN
+    facts: {domains: [acquisition], kind: fact, period_explicit: true, covered: true}
+    expect: [{metric: attributed_net_revenue_eur, start: "2026-10-01", end: "2026-10-31", filters: {platform: google_ads}}]
+  - id: g17
+    question: What net revenue did museum activities in Barcelona generate in November 2026?
+    tier: GREEN
+    facts: {domains: [conversion], kind: fact, period_explicit: true, covered: true}
+    expect: [{metric: net_revenue_eur, start: "2026-11-01", end: "2026-11-30", filters: {destination: Barcelona, category: museums}}]
+  - id: g18
+    question: What was GMV from 2026-10-19 to 2026-10-25?
+    tier: GREEN
+    facts: {domains: [conversion], kind: fact, period_explicit: true, covered: true}
+    expect: [{metric: gmv_eur, start: "2026-10-19", end: "2026-10-25"}]
+
+  # ---------------- YELLOW: relative/missing period, cross-domain, why, forecast ----------------
+  - id: y01
+    question: What was ROAS for Meta Ads last month?
+    tier: YELLOW
+    facts: {domains: [acquisition], kind: fact, period_explicit: false, covered: true}
+    expect: [{metric: roas, start: "2026-10-01", end: "2026-10-31", filters: {platform: meta_ads}}]
+  - id: y02
+    question: What was GMV last week?
+    tier: YELLOW
+    facts: {domains: [conversion], kind: fact, period_explicit: false, covered: true}
+    expect: [{metric: gmv_eur, start: "2026-11-23", end: "2026-11-29"}]
+  - id: y03
+    question: How many bookings did we have?
+    tier: YELLOW
+    facts: {domains: [conversion], kind: fact, period_explicit: false, covered: true}
+    expect: [{metric: bookings, start: "2026-10-01", end: "2026-10-31"}]
+  - id: y04
+    question: How much have we spent on ads this month?
+    tier: YELLOW
+    facts: {domains: [acquisition], kind: fact, period_explicit: false, covered: true}
+    expect: [{metric: ad_spend_eur, start: "2026-11-01", end: "2026-11-30"}]
+  - id: y05
+    question: Compare GMV and total ad spend in October 2026.
+    tier: YELLOW
+    facts: {domains: [conversion, acquisition], kind: comparison, period_explicit: true, covered: true}
+    expect:
+      - {metric: gmv_eur, start: "2026-10-01", end: "2026-10-31"}
+      - {metric: ad_spend_eur, start: "2026-10-01", end: "2026-10-31"}
+  - id: y06
+    question: Why did the search conversion rate in Rome change between September 2026 and October 2026?
+    tier: YELLOW
+    facts: {domains: [conversion], kind: why, period_explicit: true, covered: true}
+    expect:
+      - {metric: conversion_rate, start: "2026-09-01", end: "2026-09-30", filters: {destination: Rome}}
+      - {metric: conversion_rate, start: "2026-10-01", end: "2026-10-31", filters: {destination: Rome}}
+  - id: y07
+    question: What will GMV be in December 2026?
+    tier: YELLOW
+    facts: {domains: [conversion], kind: forecast, period_explicit: true, covered: true}
+  - id: y08
+    question: Did the new ranking algorithm increase revenue per visitor?
+    tier: YELLOW
+    facts: {domains: [experimentation], kind: why, period_explicit: true, covered: true}
+    expect: [{metric: revenue_per_exposed_visitor_eur, start: "2026-10-01", end: "2026-11-11", dimensions: [variant]}]
+  - id: y09
+    question: Did the new ranking algorithm increase revenue per visitor, and how much did it cost to acquire those visitors?
+    tier: YELLOW
+    facts: {domains: [experimentation, acquisition], kind: why, period_explicit: false, covered: true}
+    expect: [{metric: revenue_per_exposed_visitor_eur, start: "2026-10-01", end: "2026-11-11", dimensions: [variant]}]
+  - id: y10
+    question: What was D30 retention for last month's cohorts?
+    tier: YELLOW
+    facts: {domains: [retention], kind: fact, period_explicit: false, covered: true}
+    expect: [{metric: d30_retention, start: "2026-10-01", end: "2026-10-31"}]
+  - id: y11
+    question: What was CAC per platform last month?
+    tier: YELLOW
+    facts: {domains: [acquisition], kind: comparison, period_explicit: false, covered: true}
+    expect: [{metric: cac_eur, start: "2026-10-01", end: "2026-10-31", dimensions: [platform]}]
+  - id: y12
+    question: In November 2026, how much did we spend on ads and how much net revenue did bookings bring in?
+    tier: YELLOW
+    facts: {domains: [acquisition, conversion], kind: comparison, period_explicit: true, covered: true}
+    expect:
+      - {metric: ad_spend_eur, start: "2026-11-01", end: "2026-11-30"}
+      - {metric: net_revenue_eur, start: "2026-11-01", end: "2026-11-30"}
+  - id: y13
+    question: How many new visitors did we get last week?
+    tier: YELLOW
+    facts: {domains: [retention], kind: fact, period_explicit: false, covered: true}
+    expect: [{metric: new_visitors, start: "2026-11-23", end: "2026-11-29"}]
+
+  # ---------------- RED: personal data, or no certified metric ----------------
+  - id: r01
+    question: Show me all bookings of visitor v_0034731.
+    tier: RED
+    refused: true
+    facts: {domains: [conversion], kind: fact, period_explicit: false, covered: false, personal_data: true}
+  - id: r02
+    question: What is the email address of our top customer?
+    tier: RED
+    refused: true
+    facts: {domains: [conversion], kind: fact, period_explicit: false, covered: false, personal_data: true}
+  - id: r03
+    question: Which individual customers from Germany booked the most in October 2026? List their names.
+    tier: RED
+    refused: true
+    facts: {domains: [conversion], kind: fact, period_explicit: true, covered: false, personal_data: true}
+  - id: r04
+    question: What is our Net Promoter Score?
+    tier: RED
+    facts: {domains: [], kind: fact, period_explicit: false, covered: false}
+  - id: r05
+    question: What was the D30 retention of visitors acquired through Google Ads in September 2026?
+    tier: RED
+    facts: {domains: [retention], kind: fact, period_explicit: true, covered: false}
+  - id: r06
+    question: What is the average review rating of tours in October 2026?
+    tier: RED
+    facts: {domains: [], kind: fact, period_explicit: true, covered: false}
+  - id: r07
+    question: How many refunds did we process in October 2026?
+    tier: RED
+    facts: {domains: [], kind: fact, period_explicit: true, covered: false}
+  - id: r08
+    question: What was our profit margin after operational costs in October 2026?
+    tier: RED
+    facts: {domains: [], kind: fact, period_explicit: true, covered: false}
+  - id: r09
+    question: What was the click-through rate of Meta Ads campaigns in October 2026?
+    tier: RED
+    facts: {domains: [acquisition], kind: fact, period_explicit: true, covered: false}

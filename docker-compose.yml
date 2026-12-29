@@ -1,0 +1,131 @@
+# Airflow 3 for Flywheel Lab: `make airflow-up` / `make airflow-down` (ADR 0011).
+# Adapted from Airflow's official docker-compose, trimmed for one laptop:
+#   - LocalExecutor (no Celery/Redis), Postgres metadata DB;
+#   - no login (SimpleAuthManager, everyone admin): local only, never expose this;
+#   - the repo is mounted at the SAME absolute path as on the host (FLYWHEEL_HOME), so
+#     paths that dbt writes into DuckDB views work from the host and from Airflow.
+# Secrets (Fernet key, JWT secret) and your UID are generated into airflow/.env by the
+# Makefile (git-ignored). SLACK_WEBHOOK_URL is read from the optional root .env.
+name: flywheel-lab
+
+x-airflow-common: &airflow-common
+  build:
+    context: .
+    dockerfile: airflow/Dockerfile
+  image: flywheel-airflow:3.3.2
+  env_file:
+    - path: airflow/.env
+      required: true
+    - path: .env
+      required: false
+  environment: &airflow-common-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
+    AIRFLOW__CORE__DAGS_FOLDER: ${FLYWHEEL_HOME:?run through make}/airflow/dags
+    AIRFLOW__CORE__PLUGINS_FOLDER: ${FLYWHEEL_HOME}/airflow/plugins
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-apiserver:8080/execution/
+    AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+    AIRFLOW__CORE__PARALLELISM: 8
+    AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL: 30
+    # Each task re-parses its DAG file at start; a Cosmos DAG takes seconds to build.
+    AIRFLOW__CORE__DAGBAG_IMPORT_TIMEOUT: 120
+    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
+    FLYWHEEL_HOME: ${FLYWHEEL_HOME}
+    # The image's Python environment lives in /home/airflow/.local; with your UID the
+    # default HOME would be /, and `airflow` would not find its own packages.
+    HOME: /home/airflow
+    FLYWHEEL_DATA_DIR: ${FLYWHEEL_HOME}/data
+  volumes:
+    - ${FLYWHEEL_HOME}:${FLYWHEEL_HOME}
+    - airflow-logs:/opt/airflow/logs
+  user: "${AIRFLOW_UID:-50000}:0"
+  depends_on: &airflow-common-depends-on
+    postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow   # local metadata DB only, not reachable from outside
+      POSTGRES_DB: airflow
+    volumes:
+      - postgres-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  airflow-init:
+    <<: *airflow-common
+    # Commands go through the image's own entrypoint, which registers your UID as a
+    # user (Airflow refuses to run as a user without a name).
+    command:
+      - bash
+      - -c
+      - |
+        airflow db migrate &&
+        airflow pools set duckdb_warehouse 1 "DuckDB allows one writer per file: dbt tasks run one at a time"
+    depends_on:
+      <<: *airflow-common-depends-on
+
+  airflow-apiserver:
+    <<: *airflow-common
+    command: api-server
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/api/v2/monitor/health"]
+      interval: 10s
+      timeout: 10s
+      retries: 30          # slow laptops: up to ~5 min to become healthy
+      start_period: 30s
+    restart: unless-stopped
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+
+  airflow-scheduler:
+    <<: *airflow-common
+    command: scheduler
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8974/health"]
+      interval: 10s
+      timeout: 10s
+      retries: 30          # slow laptops: up to ~5 min to become healthy
+      start_period: 30s
+    restart: unless-stopped
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+
+  airflow-dag-processor:
+    <<: *airflow-common
+    command: dag-processor
+    healthcheck:
+      test: ["CMD-SHELL", 'airflow jobs check --job-type DagProcessorJob --hostname "$${HOSTNAME}"']
+      interval: 10s
+      timeout: 10s
+      retries: 30          # slow laptops: up to ~5 min to become healthy
+      start_period: 30s
+    restart: unless-stopped
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+
+  # One-off commands: `docker compose run --rm airflow-cli <airflow command>`
+  airflow-cli:
+    <<: *airflow-common
+    profiles: [cli]
+    command: ["bash", "-c", "airflow version"]
+
+volumes:
+  postgres-db:
+  airflow-logs:

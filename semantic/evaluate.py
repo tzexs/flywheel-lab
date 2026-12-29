@@ -1,0 +1,208 @@
+"""Run the M5 benchmark (semantic/benchmark.yaml) and write docs/benchmark_results.md.
+
+    uv run python -m semantic.evaluate              # with ANTHROPIC_API_KEY: full benchmark
+    uv run python -m semantic.evaluate --offline    # deterministic part only (no LLM)
+
+Deterministic part (always runs, CI included):
+- every expected query compiles and returns a non-null number (query_builder);
+- every item's labelled TierFacts produce its expected tier (semantic/tiers.py).
+Full part (needs the key; costs API calls): asks each question through the router and
+domain agents; an answer is correct when its tier matches and every expected number
+appears in its values within 1%. Fails (exit 1) below 90% accuracy.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+import yaml
+
+from semantic.query_builder import REPO_ROOT, MetricQuery, fmt, run
+from semantic.tiers import TierFacts
+
+BENCHMARK = Path(__file__).with_name("benchmark.yaml")
+RESULTS = REPO_ROOT / "docs" / "benchmark_results.md"
+ANSWERS = REPO_ROOT / "logs" / "benchmark_answers.jsonl"  # every answer, to debug misses
+REL_TOL = 0.01
+MIN_ACCURACY = 0.90
+
+
+@dataclass
+class ItemResult:
+    item_id: str
+    question: str
+    expected_tier: str
+    expected_values: list[float]
+    tier: str | None = None
+    values: list[float] | None = None
+    correct: bool | None = None
+    note: str = ""
+
+
+def load_items(path: Path = BENCHMARK) -> list[dict]:
+    return yaml.safe_load(path.read_text())["items"]
+
+
+def expected_query(spec: dict) -> MetricQuery:
+    return MetricQuery(
+        metric=spec["metric"],
+        start=spec.get("start"),
+        end=spec.get("end"),
+        dimensions=list(spec.get("dimensions", [])),
+        filters=dict(spec.get("filters", {})),
+        grain=spec.get("grain", "total"),
+    )
+
+
+def expected_values(item: dict) -> list[float]:
+    """All numbers a correct answer must contain, computed by query_builder."""
+    values = []
+    for spec in item.get("expect", []):
+        rows = run(expected_query(spec)).rows
+        values += [r["value"] for r in rows if r["value"] is not None]
+    return values
+
+
+def facts_of(item: dict) -> TierFacts:
+    f = item["facts"]
+    return TierFacts(
+        domains=tuple(f["domains"]),
+        question_kind=f["kind"],
+        period_explicit=f["period_explicit"],
+        covered=f["covered"],
+        personal_data=f.get("personal_data", False),
+    )
+
+
+def matches(expected: float, got: list[float]) -> bool:
+    for v in got:
+        for candidate in (v, v / 100):  # shares may be reported as percentages
+            if expected == candidate or (
+                expected and abs(candidate - expected) / abs(expected) <= REL_TOL
+            ):
+                return True
+    return False
+
+
+def deterministic_checks(items: list[dict]) -> tuple[list[ItemResult], list[str]]:
+    results, problems = [], []
+    for item in items:
+        values = expected_values(item)
+        if item.get("expect") and not values:
+            problems.append(f"{item['id']}: expected queries returned no number")
+        if facts_of(item).tier() != item["tier"]:
+            problems.append(
+                f"{item['id']}: labelled facts give {facts_of(item).tier()}, not {item['tier']}"
+            )
+        results.append(ItemResult(item["id"], item["question"], item["tier"], values))
+    return results, problems
+
+
+def run_agents(items: list[dict], results: list[ItemResult]) -> None:
+    from semantic.agent import _client, ask
+
+    client = _client()
+    ANSWERS.parent.mkdir(exist_ok=True)
+    log = ANSWERS.open("w")
+    for item, res in zip(items, results, strict=True):
+        try:
+            answer = ask(item["question"], client=client)
+        except Exception as exc:  # one failing question must not stop the benchmark
+            res.correct, res.note = False, f"error: {type(exc).__name__}: {exc}"
+            continue
+        log.write(json.dumps({"id": item["id"], **answer.as_dict()}, default=str) + "\n")
+        log.flush()
+        res.tier = answer.tier
+        res.values = [v["value"] for v in answer.values]
+        tier_ok = answer.tier == item["tier"] and answer.refused == item.get("refused", False)
+        values_ok = all(matches(e, res.values) for e in res.expected_values)
+        res.correct = tier_ok and values_ok
+        if not tier_ok:
+            res.note = f"tier {answer.tier} (expected {item['tier']})"
+        elif not values_ok:
+            res.note = "numbers differ from query_builder"
+        print(f"  {item['id']} {'OK ' if res.correct else 'BAD'} {res.note}", flush=True)
+
+
+def write_report(
+    results: list[ItemResult], problems: list[str], ran_agents: bool, minutes: float
+) -> None:
+    lines = [
+        "# Benchmark results (M5)",
+        "",
+        "_Generated by `python -m semantic.evaluate`. Do not edit by hand._",
+        "",
+        f"- Questions: {len(results)} "
+        f"(GREEN {sum(r.expected_tier == 'GREEN' for r in results)}, "
+        f"YELLOW {sum(r.expected_tier == 'YELLOW' for r in results)}, "
+        f"RED {sum(r.expected_tier == 'RED' for r in results)})",
+        f"- Deterministic checks: {'all passed' if not problems else f'{len(problems)} problems'}",
+    ]
+    if ran_agents:
+        correct = sum(bool(r.correct) for r in results)
+        lines.append(
+            f"- Agent accuracy: **{correct}/{len(results)} = {correct / len(results):.0%}** "
+            f"(model `{os.environ.get('FLYWHEEL_LLM_MODEL', 'claude-opus-5-5')}`, "
+            f"{minutes:.1f} min)"
+        )
+    else:
+        lines.append("- Agent accuracy: not run (no Anthropic credentials, or --offline)")
+    lines += ["", *[f"- PROBLEM: {p}" for p in problems], ""]
+    lines += [
+        "| id | expected tier | expected numbers (query_builder) | agent tier | correct | note |",
+        "|---|---|---|---|---|---|",
+    ]
+    for r in results:
+        nums = ", ".join(fmt(v) for v in r.expected_values) or "-"
+        ok = "" if r.correct is None else ("yes" if r.correct else "**no**")
+        lines.append(
+            f"| {r.item_id} | {r.expected_tier} | {nums} | {r.tier or '-'} | {ok} | {r.note} |"
+        )
+    RESULTS.write_text("\n".join(lines) + "\n")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--offline", action="store_true", help="deterministic checks only")
+    args = parser.parse_args()
+
+    items = load_items()
+    results, problems = deterministic_checks(items)
+    print(f"Deterministic: {len(items)} items, {len(problems)} problems")
+    for p in problems:
+        print("  PROBLEM", p)
+
+    from semantic.agent import credentials_available
+
+    ran_agents = not args.offline and credentials_available()
+    started = time.monotonic()
+    if ran_agents:
+        run_agents(items, results)
+        from semantic.agent import USAGE
+
+        print(
+            f"LLM usage: {USAGE['calls']} calls, {USAGE['input_tokens']:,} input tokens, "
+            f"{USAGE['output_tokens']:,} output tokens"
+        )
+    if ran_agents or not RESULTS.exists():
+        write_report(results, problems, ran_agents, (time.monotonic() - started) / 60)
+        print(f"Wrote {RESULTS.relative_to(REPO_ROOT)}")
+    else:  # an offline check must not overwrite the report of a (paid) LLM run
+        print(f"Kept {RESULTS.relative_to(REPO_ROOT)} (offline run; it holds the last LLM run)")
+
+    if problems:
+        raise SystemExit(1)
+    if ran_agents:
+        accuracy = sum(bool(r.correct) for r in results) / len(results)
+        print(f"Accuracy {accuracy:.0%}")
+        if accuracy < MIN_ACCURACY:
+            raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,23 @@
+# Unity Catalog metric view: flywheel.semantic.mv_experiment
+version: 1.1
+comment: >
+  rank_v2 experiment, one row per exposed visitor. Descriptive numbers per variant; the
+  significance verdict (clustered SEs) is in flywheel.experiments.fct_experiment_results.
+  Owner experimentation-platform.
+source: ${catalog}.marts.fct_experiment_visitor_outcomes
+fields:
+  - name: period_date
+    expr: CAST(first_exposure_at AS DATE)
+  - name: period_week
+    expr: CAST(DATE_TRUNC('WEEK', first_exposure_at) AS DATE)
+  - name: period_month
+    expr: CAST(DATE_TRUNC('MONTH', first_exposure_at) AS DATE)
+  - name: variant
+    expr: variant
+measures:
+  - name: revenue_per_exposed_visitor_eur
+    expr: AVG(revenue_eur)
+    comment: Average net revenue per exposed visitor, first exposure to the end of the experiment.
+  - name: exposed_visitors
+    expr: COUNT(1)
+    comment: Number of visitors exposed (by first exposure date).

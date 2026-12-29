@@ -1,0 +1,80 @@
+# Databricks Asset Bundle (phase 8, ADR 0020): the Databricks-native way to run the pipeline.
+#
+#   databricks bundle validate --profile flywheel-ws
+#   databricks bundle deploy   --profile flywheel-ws      # make dbx-deploy
+#   databricks bundle run growth_daily_databricks --profile flywheel-ws   # make dbx-job
+#
+# The bundle syncs this repo to the workspace and defines one job with two tasks:
+#   dbt_build        dbt build on the serverless SQL warehouse (same project as make dbt)
+#   analyse_rank_v2  the PySpark clustered-SE analysis on serverless jobs compute
+# Ingestion stays outside (laptop or Airflow push files to the landing Volume, like a
+# managed ingestion tool would), and Airflow + Cosmos remain the orchestrator of record.
+bundle:
+  name: flywheel-lab
+
+variables:
+  catalog:
+    description: Unity Catalog catalog for every Flywheel table and view
+    default: flywheel
+  warehouse_id:
+    description: The SQL warehouse created by `make dbx-setup`
+    lookup:
+      warehouse: flywheel-serverless
+
+sync:
+  exclude:
+    - data/**
+    - logs/**
+    - .venv/**
+    - dbt/target/**
+    - dbt/state/**
+    - dbt/logs/**
+    - guia/**
+
+targets:
+  dev:
+    mode: development  # job names get a "[dev <user>]" prefix; schedules are paused
+    default: true
+    workspace:
+      profile: flywheel-ws  # the host comes from your Databricks CLI profile (make dbx-login)
+
+resources:
+  jobs:
+    growth_daily_databricks:
+      name: growth_daily_databricks
+      max_concurrent_runs: 1
+      tasks:
+        - task_key: dbt_build
+          environment_key: dbt
+          dbt_task:
+            source: WORKSPACE
+            project_directory: ${workspace.file_path}/dbt
+            warehouse_id: ${var.warehouse_id}
+            catalog: ${var.catalog}
+            schema: marts
+            commands:
+              # Unit tests are DuckDB fixtures; the Databricks SQL dialect is covered by
+              # dbx/tests/test_sql_dialects.py and the parity check (make dbx-parity).
+              - dbt build --exclude-resource-type unit_test
+
+        - task_key: analyse_rank_v2
+          depends_on:
+            - task_key: dbt_build
+          environment_key: spark
+          spark_python_task:
+            source: WORKSPACE
+            python_file: ${workspace.file_path}/experimentation/databricks_job.py
+            parameters:
+              - ${workspace.file_path}
+
+      environments:
+        - environment_key: dbt
+          spec:
+            environment_version: "2"
+            dependencies:
+              - dbt-databricks==1.13.2
+        - environment_key: spark
+          spec:
+            environment_version: "2"
+            dependencies:
+              - pyyaml==6.0.5

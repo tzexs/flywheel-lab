@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Generated data and runtime state (always reproducible from the generator)
+data/
+logs/
+
+# Personal interview prep (kept local, not published)
+guia/
+docs/INTERVIEW_QA.md
+docs/DEMO_SCRIPT.md
+
+# Editor / OS
+.vscode/
+.DS_Store
+
+# dbt
+dbt/target/
+dbt/target_databricks/
+dbt/dbt_packages/
+dbt/logs/
+
+# Secrets
+.env
+dbt/state/
+dbt/column_docs_review.yml
+airflow/.env
+airflow/requirements-project.txt
+
+# Original build spec (kept local)
+PROJECT_SPEC.md

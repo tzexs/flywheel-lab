@@ -1,0 +1,30 @@
+# Unity Catalog metric view: flywheel.semantic.mv_bookings (deploy: make dbx-metric-views)
+# Measures carry the certified metric names of semantic/metrics.yml; the parity check
+# (python -m semantic.databricks.parity) proves they return the same numbers as DuckDB.
+version: 1.1
+comment: Bookings (search and non-search), amounts in EUR. Owner conversion-analytics.
+source: ${catalog}.marts.fct_bookings
+fields:
+  - name: period_date
+    expr: booking_date
+    comment: Booking date (UTC).
+  - name: period_week
+    expr: CAST(DATE_TRUNC('WEEK', booking_date) AS DATE)
+  - name: period_month
+    expr: CAST(DATE_TRUNC('MONTH', booking_date) AS DATE)
+  - name: destination
+    expr: destination
+  - name: category
+    expr: category
+  - name: is_search_booking
+    expr: is_search_booking
+measures:
+  - name: gmv_eur
+    expr: SUM(gmv_eur)
+    comment: Gross merchandise value of all bookings (search and non-search), in EUR.
+  - name: net_revenue_eur
+    expr: SUM(net_revenue_eur)
+    comment: Net revenue (our take of GMV) of all bookings, in EUR.
+  - name: bookings
+    expr: COUNT(1)
+    comment: Number of bookings.

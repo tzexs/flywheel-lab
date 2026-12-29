@@ -1,0 +1,194 @@
+# Certified metrics (M5). The ONLY way the agents get numbers: semantic/query_builder.py
+# compiles (metric, dimensions, filters, period, grain) into SQL over these marts.
+#
+# A metric is either
+#   - simple: `expression` aggregated over `model`, sliced by `time` (a date expression);
+#   - ratio:  `numerator` / `denominator`, two other metrics computed with the same
+#             period, grain, dimensions and filters, then joined.
+# `dimensions` maps a dimension name (what agents and users see) to a column of `model`.
+# The same name can map to different columns in different models (platform).
+# `filters` are always applied (part of the definition, not chosen by the caller).
+#
+# Changing a definition is a reviewed change: owners are listed per metric.
+
+reference_date: "2026-11-30"   # "today" for relative dates: the day after the data window
+default_period: last_full_month  # used when a question gives no period (an assumption)
+
+metrics:
+  # --- conversion --------------------------------------------------------------------------
+  gmv_eur:
+    domain: conversion
+    owner: conversion-analytics
+    description: Gross merchandise value of all bookings (search and non-search), in EUR.
+    unit: EUR
+    model: marts.fct_bookings
+    expression: sum(gmv_eur)
+    time: booking_date
+    default_grain: month
+    dimensions: {destination: destination, category: category, is_search_booking: is_search_booking}
+
+  net_revenue_eur:
+    domain: conversion
+    owner: conversion-analytics
+    description: Net revenue (our take of GMV) of all bookings, in EUR.
+    unit: EUR
+    model: marts.fct_bookings
+    expression: sum(net_revenue_eur)
+    time: booking_date
+    default_grain: month
+    dimensions: {destination: destination, category: category, is_search_booking: is_search_booking}
+
+  bookings:
+    domain: conversion
+    owner: conversion-analytics
+    description: Number of bookings.
+    unit: count
+    model: marts.fct_bookings
+    expression: count(*)
+    time: booking_date
+    default_grain: month
+    dimensions: {destination: destination, category: category, is_search_booking: is_search_booking}
+
+  conversion_rate:
+    domain: conversion
+    owner: conversion-analytics
+    description: Search conversion rate, the share of search requests that led to a booking.
+    unit: share
+    model: marts.fct_ranking_requests
+    expression: avg(case when booked then 1.0 else 0.0 end)
+    time: request_date
+    default_grain: week
+    dimensions: {destination: destination}
+
+  search_requests:
+    domain: conversion
+    owner: conversion-analytics
+    description: Number of search requests.
+    unit: count
+    model: marts.fct_ranking_requests
+    expression: count(*)
+    time: request_date
+    default_grain: week
+    dimensions: {destination: destination}
+
+  # --- acquisition -------------------------------------------------------------------------
+  ad_spend_eur:
+    domain: acquisition
+    owner: marketing-analytics
+    description: >
+      Paid media spend (Google Ads + Meta Ads), converted to EUR. Includes spend on
+      campaigns missing from the campaign list (P3), so totals match the ad platforms.
+    unit: EUR
+    model: marts.fct_ad_spend_daily
+    expression: sum(spend_eur)
+    time: spend_date
+    default_grain: week
+    dimensions: {platform: platform, objective: objective, campaign_name: campaign_name}
+
+  attributed_net_revenue_eur:
+    domain: acquisition
+    owner: marketing-analytics
+    description: Net revenue of bookings attributed to a paid touch (last touch, 7 days).
+    unit: EUR
+    model: marts.fct_attribution_last_touch
+    expression: sum(net_revenue_eur)
+    time: booking_date
+    default_grain: week
+    filters: [is_attributed]
+    dimensions: {platform: attributed_platform}
+
+  new_paid_customers:
+    domain: acquisition
+    owner: marketing-analytics
+    description: Visitors acquired by a paid channel whose first booking happened in the period.
+    unit: count
+    model: marts.dim_visitors
+    expression: count(*)
+    time: cast(first_booking_at as date)
+    default_grain: month
+    filters: [is_booker, "acquisition_channel in ('google_ads', 'meta_ads')"]
+    dimensions: {platform: acquisition_channel}
+
+  roas:
+    domain: acquisition
+    owner: marketing-analytics
+    description: Return on ad spend, attributed net revenue divided by ad spend.
+    unit: ratio
+    type: ratio
+    numerator: attributed_net_revenue_eur
+    denominator: ad_spend_eur
+    default_grain: month
+    dimensions: {platform: platform}
+
+  cac_eur:
+    domain: acquisition
+    owner: marketing-analytics
+    description: Customer acquisition cost, ad spend divided by new paid customers, in EUR.
+    unit: EUR
+    type: ratio
+    numerator: ad_spend_eur
+    denominator: new_paid_customers
+    default_grain: month
+    dimensions: {platform: platform}
+
+  # --- retention ---------------------------------------------------------------------------
+  d30_retention:
+    domain: retention
+    owner: retention-analytics
+    description: >
+      Share of a weekly cohort's visitors who came back between day 1 and day 30.
+      Only cohorts with 30 days of history count; the period selects cohort weeks.
+    unit: share
+    model: marts.fct_retention_cohorts
+    expression: sum(d30_returned_visitors) / nullif(sum(d30_eligible_visitors), 0)
+    time: cohort_week
+    default_grain: week
+    dimensions: {}
+
+  d7_retention:
+    domain: retention
+    owner: retention-analytics
+    description: Share of a weekly cohort's visitors who came back between day 1 and day 7.
+    unit: share
+    model: marts.fct_retention_cohorts
+    expression: sum(d7_returned_visitors) / nullif(sum(d7_eligible_visitors), 0)
+    time: cohort_week
+    default_grain: week
+    dimensions: {}
+
+  new_visitors:
+    domain: retention
+    owner: retention-analytics
+    description: Visitors seen for the first time in the period.
+    unit: count
+    model: marts.dim_visitors
+    expression: count(*)
+    time: first_seen_date
+    default_grain: week
+    dimensions: {country: country, device: device, acquisition_channel: acquisition_channel}
+
+  # --- experimentation ---------------------------------------------------------------------
+  revenue_per_exposed_visitor_eur:
+    domain: experimentation
+    owner: experimentation-platform
+    description: >
+      rank_v2 experiment: average net revenue per exposed visitor, from first exposure to
+      the end of the experiment. A descriptive number per variant, not a significance test:
+      the verdict with clustered standard errors is in docs/experiment_report.md.
+    unit: EUR
+    model: marts.fct_experiment_visitor_outcomes
+    expression: avg(revenue_eur)
+    time: cast(first_exposure_at as date)
+    default_grain: week
+    dimensions: {variant: variant}
+
+  exposed_visitors:
+    domain: experimentation
+    owner: experimentation-platform
+    description: rank_v2 experiment, number of visitors exposed (by first exposure date).
+    unit: count
+    model: marts.fct_experiment_visitor_outcomes
+    expression: count(*)
+    time: cast(first_exposure_at as date)
+    default_grain: week
+    dimensions: {variant: variant}

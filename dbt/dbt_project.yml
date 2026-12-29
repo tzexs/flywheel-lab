@@ -1,0 +1,64 @@
+name: flywheel
+version: "1.0.0"
+profile: flywheel
+config-version: 2
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: target
+clean-targets: [target, dbt_packages]
+
+vars:
+  # Sampling (non-prod targets only): keep visitors whose hash(visitor_id) % 100 < sample_pct.
+  # Disable with: --vars '{sampling_enabled: false}'
+  sampling_enabled: true
+  sample_pct: 10
+  # Incremental window. Airflow fills these from the data interval; never hardcoded.
+  start_date: null
+  end_date: null
+  lookback_days: 3            # used by incremental runs that get no window
+  attribution_window_days: 7  # last-touch attribution lookback
+
+seeds:
+  flywheel:
+    +schema: reference
+    fx_rates:
+      # Owned by the conversion DAG (staging bookings is its first user); other DAGs
+      # that read it wait for it with a sensor, like any cross-DAG ref.
+      +tags: ["dag_id:growth_conversion_transformations"]
+      +column_types:
+        rate_date: date
+        from_currency: "{{ 'string' if target.type == 'databricks' else 'varchar' }}"
+        to_currency: "{{ 'string' if target.type == 'databricks' else 'varchar' }}"
+        rate: double
+
+# Every model is tagged with the Airflow DAG that owns it: dag_id:growth_<domain>_transformations.
+# DbtDagExtended (phase 3) renders one DAG per tag.
+models:
+  flywheel:
+    staging:
+      +schema: staging
+      +materialized: view
+      acquisition: {+tags: ["dag_id:growth_acquisition_transformations"]}
+      conversion: {+tags: ["dag_id:growth_conversion_transformations"]}
+      retention: {+tags: ["dag_id:growth_retention_transformations"]}
+      # No experimentation staging: experiments are read from the conversion marts.
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+      acquisition: {+tags: ["dag_id:growth_acquisition_transformations"]}
+      conversion: {+tags: ["dag_id:growth_conversion_transformations"]}
+      retention: {+tags: ["dag_id:growth_retention_transformations"]}
+      experimentation: {+tags: ["dag_id:growth_experimentation_transformations"]}
+    marts:
+      +schema: marts
+      +materialized: table
+      acquisition: {+tags: ["dag_id:growth_acquisition_transformations"]}
+      conversion: {+tags: ["dag_id:growth_conversion_transformations"]}
+      retention: {+tags: ["dag_id:growth_retention_transformations"]}
+      experimentation: {+tags: ["dag_id:growth_experimentation_transformations"]}
+
+data_tests:
+  +store_failures: false

@@ -1,0 +1,3479 @@
+{
+  "metadata": {
+    "project_name": "flywheel"
+  },
+  "nodes": {
+    "model.flywheel.dim_activities": {
+      "config": {
+        "enabled": true,
+        "materialized": "external",
+        "tags": [
+          "dag_id:growth_conversion_transformations"
+        ]
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__activities"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "conversion",
+        "dim_activities"
+      ],
+      "name": "dim_activities",
+      "original_file_path": "models/marts/conversion/dim_activities.sql",
+      "package_name": "flywheel",
+      "resource_type": "model",
+      "tags": [
+        "dag_id:growth_conversion_transformations"
+      ]
+    },
+    "model.flywheel.dim_campaigns": {
+      "config": {
+        "enabled": true,
+        "materialized": "table",
+        "tags": [
+          "dag_id:growth_acquisition_transformations"
+        ]
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_ads__campaigns"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "acquisition",
+        "dim_campaigns"
+      ],
+      "name": "dim_campaigns",
+      "original_file_path": "models/marts/acquisition/dim_campaigns.sql",
+      "package_name": "flywheel",
+      "resource_type": "model",
+      "tags": [
+        "dag_id:growth_acquisition_transformations"
+      ]
+    },
+    "model.flywheel.dim_visitors": {
+      "config": {
+        "enabled": true,
+        "materialized": "table",
+        "tags": [
+          "dag_id:growth_retention_transformations"
+        ]
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_bookings",
+          "model.flywheel.stg_product__sessions",
+          "model.flywheel.stg_product__visitors"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "retention",
+        "dim_visitors"
+      ],
+      "name": "dim_visitors",
+      "original_file_path": "models/marts/retention/dim_visitors.sql",
+      "package_name": "flywheel",
+      "resource_type": "model",
+      "tags": [
+        "dag_id:growth_retention_transformations"
+      ]
+    },
+    "model.flywheel.fct_ad_spend_daily": {
+      "config": {
+        "enabled": true,
+        "materialized": "incremental",
+        "tags": [
+          "dag_id:growth_acquisition_transformations"
+        ]
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.dim_campaigns",
+          "model.flywheel.int_ad_spend_unioned"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "acquisition",
+        "fct_ad_spend_daily"
+      ],
+      "name": "fct_ad_spend_daily",
+      "original_file_path": "models/marts/acquisition/fct_ad_spend_daily.sql",
+      "package_name": "flywheel",
+      "resource_type": "model",
+      "tags": [
+        "dag_id:growth_acquisition_transformations"
+      ]
+    },
+    "model.flywheel.fct_attribution_last_touch": {
+      "config": {
+        "enabled": true,
+        "materialized": "table",
+        "tags": [
+          "dag_id:growth_acquisition_transformations"
+        ]
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_bookings",
+          "model.flywheel.int_paid_touches"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "acquisition",
+        "fct_attribution_last_touch"
+      ],
+      "name": "fct_attribution_last_touch",
+      "original_file_path": "models/marts/acquisition/fct_attribution_last_touch.sql",
+      "package_name": "flywheel",
+      "resource_type": "model",
+      "tags": [
+        "dag_id:growth_acquisition_transformations"
+      ]
+    },
+    "model.flywheel.fct_bookings": {
+      "config": {
+        "enabled": true,
+        "materialized": "incremental",
+        "tags": [
+          "dag_id:growth_conversion_transformations"
+        ]
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__activities",
+          "model.flywheel.stg_product__bookings"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "conversion",
+        "fct_bookings"
+      ],
+      "name": "fct_bookings",
+      "original_file_path": "models/marts/conversion/fct_bookings.sql",
+      "package_name": "flywheel",
+      "resource_type": "model",
+      "tags": [
+        "dag_id:growth_conversion_transformations"
+      ]
+    },
+    "model.flywheel.fct_experiment_exposures": {
+      "config": {
+        "enabled": true,
+        "materialized": "external",
+        "tags": [
+          "dag_id:growth_experimentation_transformations"
+        ]
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.int_experiment_requests"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "experimentation",
+        "fct_experiment_exposures"
+      ],
+      "name": "fct_experiment_exposures",
+      "original_file_path": "models/marts/experimentation/fct_experiment_exposures.sql",
+      "package_name": "flywheel",
+      "resource_type": "model",
+      "tags": [
+        "dag_id:growth_experimentation_transformations"
+      ]
+    },
+    "model.flywheel.fct_experiment_visitor_outcomes": {
+      "config": {
+        "enabled": true,
+        "materialized": "external",
+        "tags": [
+          "dag_id:growth_experimentation_transformations"
+        ]
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_bookings",
+          "model.flywheel.fct_experiment_exposures",
+          "model.flywheel.int_experiment_requests"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "experimentation",
+        "fct_experiment_visitor_outcomes"
+      ],
+      "name": "fct_experiment_visitor_outcomes",
+      "original_file_path": "models/marts/experimentation/fct_experiment_visitor_outcomes.sql",
+      "package_name": "flywheel",
+      "resource_type": "model",
+      "tags": [
+        "dag_id:growth_experimentation_transformations"
+      ]
+    },
+    "model.flywheel.fct_ranking_requests": {
+      "config": {
+        "enabled": true,
+        "materialized": "external",
+        "tags": [
+          "dag_id:growth_conversion_transformations"
+        ]
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.int_request_outcomes",
+          "model.flywheel.int_search_requests_scored"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "conversion",
+        "fct_ranking_requests"
+      ],
+      "name": "fct_ranking_requests",
+      "original_file_path": "models/marts/conversion/fct_ranking_requests.sql",
+      "package_name": "flywheel",
+      "resource_type": "model",
+      "tags": [
+        "dag_id:growth_conversion_transformations"
+      ]
+    },
+    "model.flywheel.fct_retention_cohorts": {
+      "config": {
+        "enabled": true,
+        "materialized": "table",
+        "tags": [
+          "dag_id:growth_retention_transformations"
+        ]
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.dim_visitors",
+          "model.flywheel.int_visitor_active_days"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "retention",
+        "fct_retention_cohorts"
+      ],
+      "name": "fct_retention_cohorts",
+      "original_file_path": "models/marts/retention/fct_retention_cohorts.sql",
+      "package_name": "flywheel",
+      "resource_type": "model",
+      "tags": [
+        "dag_id:growth_retention_transformations"
+      ]
+    },
+    "model.flywheel.int_ad_spend_unioned": {
+      "config": {
+        "enabled": true,
+        "materialized": "view",
+        "tags": [
+          "dag_id:growth_acquisition_transformations"
+        ]
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_google_ads__campaign_metrics",
+          "model.flywheel.stg_meta_ads__insights",
+          "seed.flywheel.fx_rates"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "intermediate",
+        "acquisition",
+        "int_ad_spend_unioned"
+      ],
+      "name": "int_ad_spend_unioned",
+      "original_file_path": "models/intermediate/acquisition/int_ad_spend_unioned.sql",
+      "package_name": "flywheel",
+      "resource_type": "model",
+      "tags": [
+        "dag_id:growth_acquisition_transformations"
+      ]
+    },
+    "model.flywheel.int_experiment_requests": {
+      "config": {
+        "enabled": true,
+        "materialized": "view",
+        "tags": [
+          "dag_id:growth_experimentation_transformations"
+        ]
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_ranking_requests"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "intermediate",
+        "experimentation",
+        "int_experiment_requests"
+      ],
+      "name": "int_experiment_requests",
+      "original_file_path": "models/intermediate/experimentation/int_experiment_requests.sql",
+      "package_name": "flywheel",
+      "resource_type": "model",
+      "tags": [
+        "dag_id:growth_experimentation_transformations"
+      ]
+    },
+    "model.flywheel.int_paid_touches": {
+      "config": {
+        "enabled": true,
+        "materialized": "view",
+        "tags": [
+          "dag_id:growth_acquisition_transformations"
+        ]
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__sessions"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "intermediate",
+        "acquisition",
+        "int_paid_touches"
+      ],
+      "name": "int_paid_touches",
+      "original_file_path": "models/intermediate/acquisition/int_paid_touches.sql",
+      "package_name": "flywheel",
+      "resource_type": "model",
+      "tags": [
+        "dag_id:growth_acquisition_transformations"
+      ]
+    },
+    "model.flywheel.int_request_outcomes": {
+      "config": {
+        "enabled": true,
+        "materialized": "view",
+        "tags": [
+          "dag_id:growth_conversion_transformations"
+        ]
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__bookings",
+          "model.flywheel.stg_product__clicks"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "intermediate",
+        "conversion",
+        "int_request_outcomes"
+      ],
+      "name": "int_request_outcomes",
+      "original_file_path": "models/intermediate/conversion/int_request_outcomes.sql",
+      "package_name": "flywheel",
+      "resource_type": "model",
+      "tags": [
+        "dag_id:growth_conversion_transformations"
+      ]
+    },
+    "model.flywheel.int_search_requests_scored": {
+      "config": {
+        "enabled": true,
+        "materialized": "table",
+        "tags": [
+          "dag_id:growth_conversion_transformations"
+        ]
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__search_requests"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "intermediate",
+        "conversion",
+        "int_search_requests_scored"
+      ],
+      "name": "int_search_requests_scored",
+      "original_file_path": "models/intermediate/conversion/int_search_requests_scored.sql",
+      "package_name": "flywheel",
+      "resource_type": "model",
+      "tags": [
+        "dag_id:growth_conversion_transformations"
+      ]
+    },
+    "model.flywheel.int_visitor_active_days": {
+      "config": {
+        "enabled": true,
+        "materialized": "view",
+        "tags": [
+          "dag_id:growth_retention_transformations"
+        ]
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__sessions",
+          "model.flywheel.stg_product__visitors"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "intermediate",
+        "retention",
+        "int_visitor_active_days"
+      ],
+      "name": "int_visitor_active_days",
+      "original_file_path": "models/intermediate/retention/int_visitor_active_days.sql",
+      "package_name": "flywheel",
+      "resource_type": "model",
+      "tags": [
+        "dag_id:growth_retention_transformations"
+      ]
+    },
+    "model.flywheel.stg_ads__campaigns": {
+      "config": {
+        "enabled": true,
+        "materialized": "view",
+        "tags": [
+          "dag_id:growth_acquisition_transformations"
+        ]
+      },
+      "depends_on": {
+        "nodes": [
+          "source.flywheel.google_ads.campaigns",
+          "source.flywheel.meta_ads.campaigns"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "acquisition",
+        "stg_ads__campaigns"
+      ],
+      "name": "stg_ads__campaigns",
+      "original_file_path": "models/staging/acquisition/stg_ads__campaigns.sql",
+      "package_name": "flywheel",
+      "resource_type": "model",
+      "tags": [
+        "dag_id:growth_acquisition_transformations"
+      ]
+    },
+    "model.flywheel.stg_crm__emails": {
+      "config": {
+        "enabled": true,
+        "materialized": "view",
+        "tags": [
+          "dag_id:growth_retention_transformations"
+        ]
+      },
+      "depends_on": {
+        "nodes": [
+          "source.flywheel.crm.emails"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "retention",
+        "stg_crm__emails"
+      ],
+      "name": "stg_crm__emails",
+      "original_file_path": "models/staging/retention/stg_crm__emails.sql",
+      "package_name": "flywheel",
+      "resource_type": "model",
+      "tags": [
+        "dag_id:growth_retention_transformations"
+      ]
+    },
+    "model.flywheel.stg_google_ads__campaign_metrics": {
+      "config": {
+        "enabled": true,
+        "materialized": "view",
+        "tags": [
+          "dag_id:growth_acquisition_transformations"
+        ]
+      },
+      "depends_on": {
+        "nodes": [
+          "source.flywheel.google_ads.campaign_metrics"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "acquisition",
+        "stg_google_ads__campaign_metrics"
+      ],
+      "name": "stg_google_ads__campaign_metrics",
+      "original_file_path": "models/staging/acquisition/stg_google_ads__campaign_metrics.sql",
+      "package_name": "flywheel",
+      "resource_type": "model",
+      "tags": [
+        "dag_id:growth_acquisition_transformations"
+      ]
+    },
+    "model.flywheel.stg_meta_ads__insights": {
+      "config": {
+        "enabled": true,
+        "materialized": "view",
+        "tags": [
+          "dag_id:growth_acquisition_transformations"
+        ]
+      },
+      "depends_on": {
+        "nodes": [
+          "source.flywheel.meta_ads.insights"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "acquisition",
+        "stg_meta_ads__insights"
+      ],
+      "name": "stg_meta_ads__insights",
+      "original_file_path": "models/staging/acquisition/stg_meta_ads__insights.sql",
+      "package_name": "flywheel",
+      "resource_type": "model",
+      "tags": [
+        "dag_id:growth_acquisition_transformations"
+      ]
+    },
+    "model.flywheel.stg_product__activities": {
+      "config": {
+        "enabled": true,
+        "materialized": "view",
+        "tags": [
+          "dag_id:growth_conversion_transformations"
+        ]
+      },
+      "depends_on": {
+        "nodes": [
+          "source.flywheel.product.activities"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "stg_product__activities"
+      ],
+      "name": "stg_product__activities",
+      "original_file_path": "models/staging/conversion/stg_product__activities.sql",
+      "package_name": "flywheel",
+      "resource_type": "model",
+      "tags": [
+        "dag_id:growth_conversion_transformations"
+      ]
+    },
+    "model.flywheel.stg_product__bookings": {
+      "config": {
+        "enabled": true,
+        "materialized": "view",
+        "tags": [
+          "dag_id:growth_conversion_transformations"
+        ]
+      },
+      "depends_on": {
+        "nodes": [
+          "seed.flywheel.fx_rates",
+          "source.flywheel.product.bookings"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "stg_product__bookings"
+      ],
+      "name": "stg_product__bookings",
+      "original_file_path": "models/staging/conversion/stg_product__bookings.sql",
+      "package_name": "flywheel",
+      "resource_type": "model",
+      "tags": [
+        "dag_id:growth_conversion_transformations"
+      ]
+    },
+    "model.flywheel.stg_product__clicks": {
+      "config": {
+        "enabled": true,
+        "materialized": "view",
+        "tags": [
+          "dag_id:growth_conversion_transformations"
+        ]
+      },
+      "depends_on": {
+        "nodes": [
+          "source.flywheel.product.clicks"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "stg_product__clicks"
+      ],
+      "name": "stg_product__clicks",
+      "original_file_path": "models/staging/conversion/stg_product__clicks.sql",
+      "package_name": "flywheel",
+      "resource_type": "model",
+      "tags": [
+        "dag_id:growth_conversion_transformations"
+      ]
+    },
+    "model.flywheel.stg_product__search_requests": {
+      "config": {
+        "enabled": true,
+        "materialized": "view",
+        "tags": [
+          "dag_id:growth_conversion_transformations"
+        ]
+      },
+      "depends_on": {
+        "nodes": [
+          "source.flywheel.product.search_requests"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "stg_product__search_requests"
+      ],
+      "name": "stg_product__search_requests",
+      "original_file_path": "models/staging/conversion/stg_product__search_requests.sql",
+      "package_name": "flywheel",
+      "resource_type": "model",
+      "tags": [
+        "dag_id:growth_conversion_transformations"
+      ]
+    },
+    "model.flywheel.stg_product__sessions": {
+      "config": {
+        "enabled": true,
+        "materialized": "view",
+        "tags": [
+          "dag_id:growth_conversion_transformations"
+        ]
+      },
+      "depends_on": {
+        "nodes": [
+          "source.flywheel.product.sessions"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "stg_product__sessions"
+      ],
+      "name": "stg_product__sessions",
+      "original_file_path": "models/staging/conversion/stg_product__sessions.sql",
+      "package_name": "flywheel",
+      "resource_type": "model",
+      "tags": [
+        "dag_id:growth_conversion_transformations"
+      ]
+    },
+    "model.flywheel.stg_product__visitors": {
+      "config": {
+        "enabled": true,
+        "materialized": "view",
+        "tags": [
+          "dag_id:growth_conversion_transformations"
+        ]
+      },
+      "depends_on": {
+        "nodes": [
+          "source.flywheel.product.visitors"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "stg_product__visitors"
+      ],
+      "name": "stg_product__visitors",
+      "original_file_path": "models/staging/conversion/stg_product__visitors.sql",
+      "package_name": "flywheel",
+      "resource_type": "model",
+      "tags": [
+        "dag_id:growth_conversion_transformations"
+      ]
+    },
+    "seed.flywheel.fx_rates": {
+      "config": {
+        "enabled": true,
+        "materialized": "seed",
+        "tags": [
+          "dag_id:growth_conversion_transformations"
+        ]
+      },
+      "depends_on": {
+        "nodes": []
+      },
+      "fqn": [
+        "flywheel",
+        "fx_rates"
+      ],
+      "name": "fx_rates",
+      "original_file_path": "seeds/fx_rates.csv",
+      "package_name": "flywheel",
+      "resource_type": "seed",
+      "tags": [
+        "dag_id:growth_conversion_transformations"
+      ]
+    },
+    "test.flywheel.accepted_values_dim_campaigns_platform__google_ads__meta_ads.73d9c42c05": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.dim_campaigns"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "acquisition",
+        "accepted_values_dim_campaigns_platform__google_ads__meta_ads"
+      ],
+      "name": "accepted_values_dim_campaigns_platform__google_ads__meta_ads",
+      "original_file_path": "models/marts/acquisition/_acquisition__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.accepted_values_fct_ad_spend_daily_platform__google_ads__meta_ads.aeb2437d4f": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_ad_spend_daily"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "acquisition",
+        "accepted_values_fct_ad_spend_daily_platform__google_ads__meta_ads"
+      ],
+      "name": "accepted_values_fct_ad_spend_daily_platform__google_ads__meta_ads",
+      "original_file_path": "models/marts/acquisition/_acquisition__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.accepted_values_fct_attribution_last_touch_attributed_platform__google_ads__meta_ads.c6a6067aa3": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_attribution_last_touch"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "acquisition",
+        "accepted_values_fct_attribution_last_touch_attributed_platform__google_ads__meta_ads"
+      ],
+      "name": "accepted_values_fct_attribution_last_touch_attributed_platform__google_ads__meta_ads",
+      "original_file_path": "models/marts/acquisition/_acquisition__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.accepted_values_fct_bookings_original_currency__EUR__USD.44ff05682d": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_bookings"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "conversion",
+        "accepted_values_fct_bookings_original_currency__EUR__USD"
+      ],
+      "name": "accepted_values_fct_bookings_original_currency__EUR__USD",
+      "original_file_path": "models/marts/conversion/_conversion__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.accepted_values_fct_experiment_exposures_variant__A__B.e1f9ac8ff2": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_experiment_exposures"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "experimentation",
+        "accepted_values_fct_experiment_exposures_variant__A__B"
+      ],
+      "name": "accepted_values_fct_experiment_exposures_variant__A__B",
+      "original_file_path": "models/marts/experimentation/_experimentation__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.accepted_values_fct_ranking_requests_variant__A__B.6be0566fe1": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_ranking_requests"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "conversion",
+        "accepted_values_fct_ranking_requests_variant__A__B"
+      ],
+      "name": "accepted_values_fct_ranking_requests_variant__A__B",
+      "original_file_path": "models/marts/conversion/_conversion__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.accepted_values_stg_ads__campaigns_platform__google_ads__meta_ads.2c22f6f4e8": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_ads__campaigns"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "acquisition",
+        "accepted_values_stg_ads__campaigns_platform__google_ads__meta_ads"
+      ],
+      "name": "accepted_values_stg_ads__campaigns_platform__google_ads__meta_ads",
+      "original_file_path": "models/staging/acquisition/_acquisition__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.accepted_values_stg_crm__emails_campaign_type__newsletter__abandoned_search__destination_inspiration__post_booking.226072ab89": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_crm__emails"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "retention",
+        "accepted_values_stg_crm__emails_campaign_type__newsletter__abandoned_search__destination_inspiration__post_booking"
+      ],
+      "name": "accepted_values_stg_crm__emails_campaign_type__newsletter__abandoned_search__destination_inspiration__post_booking",
+      "original_file_path": "models/staging/retention/_retention__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.accepted_values_stg_google_ads__campaign_metrics_currency__EUR__USD.b8fc6dffe3": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_google_ads__campaign_metrics"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "acquisition",
+        "accepted_values_stg_google_ads__campaign_metrics_currency__EUR__USD"
+      ],
+      "name": "accepted_values_stg_google_ads__campaign_metrics_currency__EUR__USD",
+      "original_file_path": "models/staging/acquisition/_acquisition__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.accepted_values_stg_meta_ads__insights_currency__EUR__USD.0b25dd63ca": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_meta_ads__insights"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "acquisition",
+        "accepted_values_stg_meta_ads__insights_currency__EUR__USD"
+      ],
+      "name": "accepted_values_stg_meta_ads__insights_currency__EUR__USD",
+      "original_file_path": "models/staging/acquisition/_acquisition__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.accepted_values_stg_product__bookings_original_currency__EUR__USD.fc16f7d7f0": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__bookings"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "accepted_values_stg_product__bookings_original_currency__EUR__USD"
+      ],
+      "name": "accepted_values_stg_product__bookings_original_currency__EUR__USD",
+      "original_file_path": "models/staging/conversion/_conversion__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.accepted_values_stg_product__clicks_position__False__1__2__3__4__5__6__7__8__9__10.a84487c612": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__clicks"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "accepted_values_stg_product__clicks_position__False__1__2__3__4__5__6__7__8__9__10"
+      ],
+      "name": "accepted_values_stg_product__clicks_position__False__1__2__3__4__5__6__7__8__9__10",
+      "original_file_path": "models/staging/conversion/_conversion__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.accepted_values_stg_product__search_requests_variant__A__B.ef91c10db3": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__search_requests"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "accepted_values_stg_product__search_requests_variant__A__B"
+      ],
+      "name": "accepted_values_stg_product__search_requests_variant__A__B",
+      "original_file_path": "models/staging/conversion/_conversion__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.accepted_values_stg_product__sessions_channel__organic__google_ads__meta_ads__direct__email.a6f9c21f99": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__sessions"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "accepted_values_stg_product__sessions_channel__organic__google_ads__meta_ads__direct__email"
+      ],
+      "name": "accepted_values_stg_product__sessions_channel__organic__google_ads__meta_ads__direct__email",
+      "original_file_path": "models/staging/conversion/_conversion__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.accepted_values_stg_product__visitors_acquisition_channel__organic__google_ads__meta_ads__direct__email.4c579cd874": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__visitors"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "accepted_values_stg_product__visitors_acquisition_channel__organic__google_ads__meta_ads__direct__email"
+      ],
+      "name": "accepted_values_stg_product__visitors_acquisition_channel__organic__google_ads__meta_ads__direct__email",
+      "original_file_path": "models/staging/conversion/_conversion__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.assert_ndcg_between_0_and_1": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_ranking_requests"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "assert_ndcg_between_0_and_1"
+      ],
+      "name": "assert_ndcg_between_0_and_1",
+      "original_file_path": "tests/assert_ndcg_between_0_and_1.sql",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.assert_request_revenue_reconciles_with_bookings": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_bookings",
+          "model.flywheel.fct_ranking_requests"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "assert_request_revenue_reconciles_with_bookings"
+      ],
+      "name": "assert_request_revenue_reconciles_with_bookings",
+      "original_file_path": "tests/assert_request_revenue_reconciles_with_bookings.sql",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_dim_activities_activity_id.4c8a18294e": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.dim_activities"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "conversion",
+        "not_null_dim_activities_activity_id"
+      ],
+      "name": "not_null_dim_activities_activity_id",
+      "original_file_path": "models/marts/conversion/_conversion__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_dim_activities_destination.c14195c9cc": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.dim_activities"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "conversion",
+        "not_null_dim_activities_destination"
+      ],
+      "name": "not_null_dim_activities_destination",
+      "original_file_path": "models/marts/conversion/_conversion__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_dim_campaigns_campaign_id.b113a46344": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.dim_campaigns"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "acquisition",
+        "not_null_dim_campaigns_campaign_id"
+      ],
+      "name": "not_null_dim_campaigns_campaign_id",
+      "original_file_path": "models/marts/acquisition/_acquisition__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_dim_campaigns_platform.01c564031c": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.dim_campaigns"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "acquisition",
+        "not_null_dim_campaigns_platform"
+      ],
+      "name": "not_null_dim_campaigns_platform",
+      "original_file_path": "models/marts/acquisition/_acquisition__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_dim_visitors_cohort_week.b6e4d7b9e1": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.dim_visitors"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "retention",
+        "not_null_dim_visitors_cohort_week"
+      ],
+      "name": "not_null_dim_visitors_cohort_week",
+      "original_file_path": "models/marts/retention/_retention__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_dim_visitors_visitor_id.c034ca95d3": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.dim_visitors"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "retention",
+        "not_null_dim_visitors_visitor_id"
+      ],
+      "name": "not_null_dim_visitors_visitor_id",
+      "original_file_path": "models/marts/retention/_retention__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_fct_ad_spend_daily_campaign_id.481e6adabf": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_ad_spend_daily"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "acquisition",
+        "not_null_fct_ad_spend_daily_campaign_id"
+      ],
+      "name": "not_null_fct_ad_spend_daily_campaign_id",
+      "original_file_path": "models/marts/acquisition/_acquisition__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_fct_ad_spend_daily_spend_date.a8e6a0eee8": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_ad_spend_daily"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "acquisition",
+        "not_null_fct_ad_spend_daily_spend_date"
+      ],
+      "name": "not_null_fct_ad_spend_daily_spend_date",
+      "original_file_path": "models/marts/acquisition/_acquisition__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_fct_ad_spend_daily_spend_eur.1703b069d1": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_ad_spend_daily"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "acquisition",
+        "not_null_fct_ad_spend_daily_spend_eur"
+      ],
+      "name": "not_null_fct_ad_spend_daily_spend_eur",
+      "original_file_path": "models/marts/acquisition/_acquisition__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_fct_attribution_last_touch_booking_id.6281ad516e": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_attribution_last_touch"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "acquisition",
+        "not_null_fct_attribution_last_touch_booking_id"
+      ],
+      "name": "not_null_fct_attribution_last_touch_booking_id",
+      "original_file_path": "models/marts/acquisition/_acquisition__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_fct_attribution_last_touch_is_attributed.04700d5865": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_attribution_last_touch"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "acquisition",
+        "not_null_fct_attribution_last_touch_is_attributed"
+      ],
+      "name": "not_null_fct_attribution_last_touch_is_attributed",
+      "original_file_path": "models/marts/acquisition/_acquisition__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_fct_bookings_activity_id.30372c4e9c": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_bookings"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "conversion",
+        "not_null_fct_bookings_activity_id"
+      ],
+      "name": "not_null_fct_bookings_activity_id",
+      "original_file_path": "models/marts/conversion/_conversion__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_fct_bookings_booking_date.b29754707a": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_bookings"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "conversion",
+        "not_null_fct_bookings_booking_date"
+      ],
+      "name": "not_null_fct_bookings_booking_date",
+      "original_file_path": "models/marts/conversion/_conversion__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_fct_bookings_booking_id.2bee84a450": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_bookings"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "conversion",
+        "not_null_fct_bookings_booking_id"
+      ],
+      "name": "not_null_fct_bookings_booking_id",
+      "original_file_path": "models/marts/conversion/_conversion__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_fct_bookings_fx_rate_to_eur.2c653aea99": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_bookings"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "conversion",
+        "not_null_fct_bookings_fx_rate_to_eur"
+      ],
+      "name": "not_null_fct_bookings_fx_rate_to_eur",
+      "original_file_path": "models/marts/conversion/_conversion__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_fct_bookings_gmv_eur.537d7a5c4f": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_bookings"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "conversion",
+        "not_null_fct_bookings_gmv_eur"
+      ],
+      "name": "not_null_fct_bookings_gmv_eur",
+      "original_file_path": "models/marts/conversion/_conversion__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_fct_bookings_net_revenue_eur.974303838b": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_bookings"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "conversion",
+        "not_null_fct_bookings_net_revenue_eur"
+      ],
+      "name": "not_null_fct_bookings_net_revenue_eur",
+      "original_file_path": "models/marts/conversion/_conversion__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_fct_bookings_visitor_id.094c6ed7ba": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_bookings"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "conversion",
+        "not_null_fct_bookings_visitor_id"
+      ],
+      "name": "not_null_fct_bookings_visitor_id",
+      "original_file_path": "models/marts/conversion/_conversion__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_fct_experiment_exposures_experiment_id.49f6c3a389": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_experiment_exposures"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "experimentation",
+        "not_null_fct_experiment_exposures_experiment_id"
+      ],
+      "name": "not_null_fct_experiment_exposures_experiment_id",
+      "original_file_path": "models/marts/experimentation/_experimentation__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_fct_experiment_exposures_exposure_id.5d12e15c85": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_experiment_exposures"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "experimentation",
+        "not_null_fct_experiment_exposures_exposure_id"
+      ],
+      "name": "not_null_fct_experiment_exposures_exposure_id",
+      "original_file_path": "models/marts/experimentation/_experimentation__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_fct_experiment_exposures_variant.01ae40d114": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_experiment_exposures"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "experimentation",
+        "not_null_fct_experiment_exposures_variant"
+      ],
+      "name": "not_null_fct_experiment_exposures_variant",
+      "original_file_path": "models/marts/experimentation/_experimentation__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_fct_experiment_exposures_visitor_id.fdcbe299cf": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_experiment_exposures"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "experimentation",
+        "not_null_fct_experiment_exposures_visitor_id"
+      ],
+      "name": "not_null_fct_experiment_exposures_visitor_id",
+      "original_file_path": "models/marts/experimentation/_experimentation__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_fct_experiment_visitor_outcomes_exposure_id.feae70f016": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_experiment_visitor_outcomes"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "experimentation",
+        "not_null_fct_experiment_visitor_outcomes_exposure_id"
+      ],
+      "name": "not_null_fct_experiment_visitor_outcomes_exposure_id",
+      "original_file_path": "models/marts/experimentation/_experimentation__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_fct_experiment_visitor_outcomes_revenue_eur.92d8ef914e": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_experiment_visitor_outcomes"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "experimentation",
+        "not_null_fct_experiment_visitor_outcomes_revenue_eur"
+      ],
+      "name": "not_null_fct_experiment_visitor_outcomes_revenue_eur",
+      "original_file_path": "models/marts/experimentation/_experimentation__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_fct_ranking_requests_booked.5d5b2fa2ea": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_ranking_requests"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "conversion",
+        "not_null_fct_ranking_requests_booked"
+      ],
+      "name": "not_null_fct_ranking_requests_booked",
+      "original_file_path": "models/marts/conversion/_conversion__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_fct_ranking_requests_ndcg_at_10.7c17643ee9": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_ranking_requests"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "conversion",
+        "not_null_fct_ranking_requests_ndcg_at_10"
+      ],
+      "name": "not_null_fct_ranking_requests_ndcg_at_10",
+      "original_file_path": "models/marts/conversion/_conversion__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_fct_ranking_requests_request_date.e1a87e5dd9": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_ranking_requests"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "conversion",
+        "not_null_fct_ranking_requests_request_date"
+      ],
+      "name": "not_null_fct_ranking_requests_request_date",
+      "original_file_path": "models/marts/conversion/_conversion__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_fct_ranking_requests_request_id.dff7beb481": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_ranking_requests"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "conversion",
+        "not_null_fct_ranking_requests_request_id"
+      ],
+      "name": "not_null_fct_ranking_requests_request_id",
+      "original_file_path": "models/marts/conversion/_conversion__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_fct_ranking_requests_revenue_eur.c842a4c8ce": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_ranking_requests"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "conversion",
+        "not_null_fct_ranking_requests_revenue_eur"
+      ],
+      "name": "not_null_fct_ranking_requests_revenue_eur",
+      "original_file_path": "models/marts/conversion/_conversion__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_fct_ranking_requests_visitor_id.01d3f7f8a9": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_ranking_requests"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "conversion",
+        "not_null_fct_ranking_requests_visitor_id"
+      ],
+      "name": "not_null_fct_ranking_requests_visitor_id",
+      "original_file_path": "models/marts/conversion/_conversion__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_fct_retention_cohorts_cohort_week.aaee638ed1": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_retention_cohorts"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "retention",
+        "not_null_fct_retention_cohorts_cohort_week"
+      ],
+      "name": "not_null_fct_retention_cohorts_cohort_week",
+      "original_file_path": "models/marts/retention/_retention__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_int_ad_spend_unioned_spend_eur.264f4789a2": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.int_ad_spend_unioned"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "intermediate",
+        "not_null_int_ad_spend_unioned_spend_eur"
+      ],
+      "name": "not_null_int_ad_spend_unioned_spend_eur",
+      "original_file_path": "models/intermediate/_intermediate.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_int_experiment_requests_request_id.d8ecc34b11": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.int_experiment_requests"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "intermediate",
+        "not_null_int_experiment_requests_request_id"
+      ],
+      "name": "not_null_int_experiment_requests_request_id",
+      "original_file_path": "models/intermediate/_intermediate.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_int_paid_touches_touch_id.1631522882": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.int_paid_touches"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "intermediate",
+        "not_null_int_paid_touches_touch_id"
+      ],
+      "name": "not_null_int_paid_touches_touch_id",
+      "original_file_path": "models/intermediate/_intermediate.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_int_request_outcomes_request_id.1f1c2dbc26": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.int_request_outcomes"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "intermediate",
+        "not_null_int_request_outcomes_request_id"
+      ],
+      "name": "not_null_int_request_outcomes_request_id",
+      "original_file_path": "models/intermediate/_intermediate.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_int_search_requests_scored_ndcg_at_10.df6aed3dc8": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.int_search_requests_scored"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "intermediate",
+        "not_null_int_search_requests_scored_ndcg_at_10"
+      ],
+      "name": "not_null_int_search_requests_scored_ndcg_at_10",
+      "original_file_path": "models/intermediate/_intermediate.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_int_search_requests_scored_request_id.dff22c7cbe": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.int_search_requests_scored"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "intermediate",
+        "not_null_int_search_requests_scored_request_id"
+      ],
+      "name": "not_null_int_search_requests_scored_request_id",
+      "original_file_path": "models/intermediate/_intermediate.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_stg_ads__campaigns_campaign_id.6f0b9df265": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_ads__campaigns"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "acquisition",
+        "not_null_stg_ads__campaigns_campaign_id"
+      ],
+      "name": "not_null_stg_ads__campaigns_campaign_id",
+      "original_file_path": "models/staging/acquisition/_acquisition__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_stg_crm__emails_email_id.216d812602": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_crm__emails"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "retention",
+        "not_null_stg_crm__emails_email_id"
+      ],
+      "name": "not_null_stg_crm__emails_email_id",
+      "original_file_path": "models/staging/retention/_retention__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_stg_crm__emails_visitor_id.b521ecc7f0": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_crm__emails"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "retention",
+        "not_null_stg_crm__emails_visitor_id"
+      ],
+      "name": "not_null_stg_crm__emails_visitor_id",
+      "original_file_path": "models/staging/retention/_retention__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_stg_google_ads__campaign_metrics_campaign_id.02982879f3": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_google_ads__campaign_metrics"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "acquisition",
+        "not_null_stg_google_ads__campaign_metrics_campaign_id"
+      ],
+      "name": "not_null_stg_google_ads__campaign_metrics_campaign_id",
+      "original_file_path": "models/staging/acquisition/_acquisition__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_stg_google_ads__campaign_metrics_spend_date.6933fe8434": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_google_ads__campaign_metrics"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "acquisition",
+        "not_null_stg_google_ads__campaign_metrics_spend_date"
+      ],
+      "name": "not_null_stg_google_ads__campaign_metrics_spend_date",
+      "original_file_path": "models/staging/acquisition/_acquisition__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_stg_google_ads__campaign_metrics_spend_micros.d3e6a35be9": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_google_ads__campaign_metrics"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "acquisition",
+        "not_null_stg_google_ads__campaign_metrics_spend_micros"
+      ],
+      "name": "not_null_stg_google_ads__campaign_metrics_spend_micros",
+      "original_file_path": "models/staging/acquisition/_acquisition__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_stg_meta_ads__insights_campaign_id.7518544216": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_meta_ads__insights"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "acquisition",
+        "not_null_stg_meta_ads__insights_campaign_id"
+      ],
+      "name": "not_null_stg_meta_ads__insights_campaign_id",
+      "original_file_path": "models/staging/acquisition/_acquisition__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_stg_meta_ads__insights_spend_date.bbe4f392fd": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_meta_ads__insights"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "acquisition",
+        "not_null_stg_meta_ads__insights_spend_date"
+      ],
+      "name": "not_null_stg_meta_ads__insights_spend_date",
+      "original_file_path": "models/staging/acquisition/_acquisition__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_stg_meta_ads__insights_spend_micros.d1eee18498": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_meta_ads__insights"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "acquisition",
+        "not_null_stg_meta_ads__insights_spend_micros"
+      ],
+      "name": "not_null_stg_meta_ads__insights_spend_micros",
+      "original_file_path": "models/staging/acquisition/_acquisition__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_stg_product__activities_activity_id.76c0515fcf": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__activities"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "not_null_stg_product__activities_activity_id"
+      ],
+      "name": "not_null_stg_product__activities_activity_id",
+      "original_file_path": "models/staging/conversion/_conversion__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_stg_product__bookings_booking_id.9e19a3ae95": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__bookings"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "not_null_stg_product__bookings_booking_id"
+      ],
+      "name": "not_null_stg_product__bookings_booking_id",
+      "original_file_path": "models/staging/conversion/_conversion__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_stg_product__bookings_fx_rate_to_eur.cd88b70e7b": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__bookings"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "not_null_stg_product__bookings_fx_rate_to_eur"
+      ],
+      "name": "not_null_stg_product__bookings_fx_rate_to_eur",
+      "original_file_path": "models/staging/conversion/_conversion__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_stg_product__bookings_gmv_eur.1b715a028e": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__bookings"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "not_null_stg_product__bookings_gmv_eur"
+      ],
+      "name": "not_null_stg_product__bookings_gmv_eur",
+      "original_file_path": "models/staging/conversion/_conversion__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_stg_product__clicks_click_id.9e91900702": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__clicks"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "not_null_stg_product__clicks_click_id"
+      ],
+      "name": "not_null_stg_product__clicks_click_id",
+      "original_file_path": "models/staging/conversion/_conversion__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_stg_product__clicks_request_id.2717541358": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__clicks"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "not_null_stg_product__clicks_request_id"
+      ],
+      "name": "not_null_stg_product__clicks_request_id",
+      "original_file_path": "models/staging/conversion/_conversion__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_stg_product__search_requests_request_id.5916ffa8b4": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__search_requests"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "not_null_stg_product__search_requests_request_id"
+      ],
+      "name": "not_null_stg_product__search_requests_request_id",
+      "original_file_path": "models/staging/conversion/_conversion__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_stg_product__search_requests_session_id.18334ce555": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__search_requests"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "not_null_stg_product__search_requests_session_id"
+      ],
+      "name": "not_null_stg_product__search_requests_session_id",
+      "original_file_path": "models/staging/conversion/_conversion__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_stg_product__search_requests_visitor_id.4f0fc810ff": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__search_requests"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "not_null_stg_product__search_requests_visitor_id"
+      ],
+      "name": "not_null_stg_product__search_requests_visitor_id",
+      "original_file_path": "models/staging/conversion/_conversion__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_stg_product__sessions_session_id.0a951d87a8": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__sessions"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "not_null_stg_product__sessions_session_id"
+      ],
+      "name": "not_null_stg_product__sessions_session_id",
+      "original_file_path": "models/staging/conversion/_conversion__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_stg_product__sessions_visitor_id.ad5770c22f": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__sessions"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "not_null_stg_product__sessions_visitor_id"
+      ],
+      "name": "not_null_stg_product__sessions_visitor_id",
+      "original_file_path": "models/staging/conversion/_conversion__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.not_null_stg_product__visitors_visitor_id.beccc3ec4e": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__visitors"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "not_null_stg_product__visitors_visitor_id"
+      ],
+      "name": "not_null_stg_product__visitors_visitor_id",
+      "original_file_path": "models/staging/conversion/_conversion__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.relationships_fct_ad_spend_daily_campaign_id__campaign_id__ref_dim_campaigns_.480bc0b7ee": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "error",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.dim_campaigns",
+          "model.flywheel.fct_ad_spend_daily"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "acquisition",
+        "relationships_fct_ad_spend_daily_campaign_id__campaign_id__ref_dim_campaigns_"
+      ],
+      "name": "relationships_fct_ad_spend_daily_campaign_id__campaign_id__ref_dim_campaigns_",
+      "original_file_path": "models/marts/acquisition/_acquisition__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.relationships_fct_attribution_last_touch_booking_id__booking_id__ref_fct_bookings_.f1592cc3ce": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_attribution_last_touch",
+          "model.flywheel.fct_bookings"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "acquisition",
+        "relationships_fct_attribution_last_touch_booking_id__booking_id__ref_fct_bookings_"
+      ],
+      "name": "relationships_fct_attribution_last_touch_booking_id__booking_id__ref_fct_bookings_",
+      "original_file_path": "models/marts/acquisition/_acquisition__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.relationships_fct_bookings_activity_id__activity_id__ref_dim_activities_.62af6f9a0c": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.dim_activities",
+          "model.flywheel.fct_bookings"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "conversion",
+        "relationships_fct_bookings_activity_id__activity_id__ref_dim_activities_"
+      ],
+      "name": "relationships_fct_bookings_activity_id__activity_id__ref_dim_activities_",
+      "original_file_path": "models/marts/conversion/_conversion__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.relationships_fct_experiment_exposures_visitor_id__visitor_id__ref_dim_visitors_.7c8edd30e4": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.dim_visitors",
+          "model.flywheel.fct_experiment_exposures"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "experimentation",
+        "relationships_fct_experiment_exposures_visitor_id__visitor_id__ref_dim_visitors_"
+      ],
+      "name": "relationships_fct_experiment_exposures_visitor_id__visitor_id__ref_dim_visitors_",
+      "original_file_path": "models/marts/experimentation/_experimentation__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.relationships_fct_experiment_visitor_outcomes_exposure_id__exposure_id__ref_fct_experiment_exposures_.bc608e133f": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_experiment_exposures",
+          "model.flywheel.fct_experiment_visitor_outcomes"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "experimentation",
+        "relationships_fct_experiment_visitor_outcomes_exposure_id__exposure_id__ref_fct_experiment_exposures_"
+      ],
+      "name": "relationships_fct_experiment_visitor_outcomes_exposure_id__exposure_id__ref_fct_experiment_exposures_",
+      "original_file_path": "models/marts/experimentation/_experimentation__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.relationships_stg_crm__emails_visitor_id__visitor_id__ref_stg_product__visitors_.9bf556fa82": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_crm__emails",
+          "model.flywheel.stg_product__visitors"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "retention",
+        "relationships_stg_crm__emails_visitor_id__visitor_id__ref_stg_product__visitors_"
+      ],
+      "name": "relationships_stg_crm__emails_visitor_id__visitor_id__ref_stg_product__visitors_",
+      "original_file_path": "models/staging/retention/_retention__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.relationships_stg_product__bookings_request_id__request_id__ref_stg_product__search_requests_.8fd61d12f3": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__bookings",
+          "model.flywheel.stg_product__search_requests"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "relationships_stg_product__bookings_request_id__request_id__ref_stg_product__search_requests_"
+      ],
+      "name": "relationships_stg_product__bookings_request_id__request_id__ref_stg_product__search_requests_",
+      "original_file_path": "models/staging/conversion/_conversion__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.relationships_stg_product__clicks_request_id__request_id__ref_stg_product__search_requests_.3ccfe959f3": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__clicks",
+          "model.flywheel.stg_product__search_requests"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "relationships_stg_product__clicks_request_id__request_id__ref_stg_product__search_requests_"
+      ],
+      "name": "relationships_stg_product__clicks_request_id__request_id__ref_stg_product__search_requests_",
+      "original_file_path": "models/staging/conversion/_conversion__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.relationships_stg_product__search_requests_session_id__session_id__ref_stg_product__sessions_.027885f46b": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__search_requests",
+          "model.flywheel.stg_product__sessions"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "relationships_stg_product__search_requests_session_id__session_id__ref_stg_product__sessions_"
+      ],
+      "name": "relationships_stg_product__search_requests_session_id__session_id__ref_stg_product__sessions_",
+      "original_file_path": "models/staging/conversion/_conversion__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.relationships_stg_product__sessions_visitor_id__visitor_id__ref_stg_product__visitors_.2372ce5e78": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__sessions",
+          "model.flywheel.stg_product__visitors"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "relationships_stg_product__sessions_visitor_id__visitor_id__ref_stg_product__visitors_"
+      ],
+      "name": "relationships_stg_product__sessions_visitor_id__visitor_id__ref_stg_product__visitors_",
+      "original_file_path": "models/staging/conversion/_conversion__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.unique_combination_fct_ad_spend_daily_spend_date__campaign_id.9300e78c8e": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_ad_spend_daily"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "acquisition",
+        "unique_combination_fct_ad_spend_daily_spend_date__campaign_id"
+      ],
+      "name": "unique_combination_fct_ad_spend_daily_spend_date__campaign_id",
+      "original_file_path": "models/marts/acquisition/_acquisition__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.unique_dim_activities_activity_id.48c929a0d0": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.dim_activities"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "conversion",
+        "unique_dim_activities_activity_id"
+      ],
+      "name": "unique_dim_activities_activity_id",
+      "original_file_path": "models/marts/conversion/_conversion__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.unique_dim_campaigns_campaign_id.efba50e300": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.dim_campaigns"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "acquisition",
+        "unique_dim_campaigns_campaign_id"
+      ],
+      "name": "unique_dim_campaigns_campaign_id",
+      "original_file_path": "models/marts/acquisition/_acquisition__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.unique_dim_visitors_visitor_id.2a2aabfa1c": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.dim_visitors"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "retention",
+        "unique_dim_visitors_visitor_id"
+      ],
+      "name": "unique_dim_visitors_visitor_id",
+      "original_file_path": "models/marts/retention/_retention__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.unique_fct_attribution_last_touch_booking_id.915f86e998": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_attribution_last_touch"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "acquisition",
+        "unique_fct_attribution_last_touch_booking_id"
+      ],
+      "name": "unique_fct_attribution_last_touch_booking_id",
+      "original_file_path": "models/marts/acquisition/_acquisition__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.unique_fct_bookings_booking_id.2060131241": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_bookings"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "conversion",
+        "unique_fct_bookings_booking_id"
+      ],
+      "name": "unique_fct_bookings_booking_id",
+      "original_file_path": "models/marts/conversion/_conversion__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.unique_fct_experiment_exposures_exposure_id.2c8099da54": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_experiment_exposures"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "experimentation",
+        "unique_fct_experiment_exposures_exposure_id"
+      ],
+      "name": "unique_fct_experiment_exposures_exposure_id",
+      "original_file_path": "models/marts/experimentation/_experimentation__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.unique_fct_experiment_visitor_outcomes_exposure_id.935c89532f": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_experiment_visitor_outcomes"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "experimentation",
+        "unique_fct_experiment_visitor_outcomes_exposure_id"
+      ],
+      "name": "unique_fct_experiment_visitor_outcomes_exposure_id",
+      "original_file_path": "models/marts/experimentation/_experimentation__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.unique_fct_ranking_requests_request_id.f8efe5b41c": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_ranking_requests"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "conversion",
+        "unique_fct_ranking_requests_request_id"
+      ],
+      "name": "unique_fct_ranking_requests_request_id",
+      "original_file_path": "models/marts/conversion/_conversion__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.unique_fct_retention_cohorts_cohort_week.8524f4afb7": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.fct_retention_cohorts"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "marts",
+        "retention",
+        "unique_fct_retention_cohorts_cohort_week"
+      ],
+      "name": "unique_fct_retention_cohorts_cohort_week",
+      "original_file_path": "models/marts/retention/_retention__marts.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.unique_int_experiment_requests_request_id.0ec28c0dcc": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.int_experiment_requests"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "intermediate",
+        "unique_int_experiment_requests_request_id"
+      ],
+      "name": "unique_int_experiment_requests_request_id",
+      "original_file_path": "models/intermediate/_intermediate.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.unique_int_paid_touches_touch_id.f629ceafef": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.int_paid_touches"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "intermediate",
+        "unique_int_paid_touches_touch_id"
+      ],
+      "name": "unique_int_paid_touches_touch_id",
+      "original_file_path": "models/intermediate/_intermediate.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.unique_int_request_outcomes_request_id.558acd84a7": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.int_request_outcomes"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "intermediate",
+        "unique_int_request_outcomes_request_id"
+      ],
+      "name": "unique_int_request_outcomes_request_id",
+      "original_file_path": "models/intermediate/_intermediate.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.unique_int_search_requests_scored_request_id.4ca506af56": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.int_search_requests_scored"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "intermediate",
+        "unique_int_search_requests_scored_request_id"
+      ],
+      "name": "unique_int_search_requests_scored_request_id",
+      "original_file_path": "models/intermediate/_intermediate.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.unique_stg_ads__campaigns_campaign_id.276da4c42e": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_ads__campaigns"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "acquisition",
+        "unique_stg_ads__campaigns_campaign_id"
+      ],
+      "name": "unique_stg_ads__campaigns_campaign_id",
+      "original_file_path": "models/staging/acquisition/_acquisition__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.unique_stg_crm__emails_email_id.8964209e32": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_crm__emails"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "retention",
+        "unique_stg_crm__emails_email_id"
+      ],
+      "name": "unique_stg_crm__emails_email_id",
+      "original_file_path": "models/staging/retention/_retention__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.unique_stg_product__activities_activity_id.0201c525b9": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__activities"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "unique_stg_product__activities_activity_id"
+      ],
+      "name": "unique_stg_product__activities_activity_id",
+      "original_file_path": "models/staging/conversion/_conversion__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.unique_stg_product__bookings_booking_id.b8ae67bd4e": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__bookings"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "unique_stg_product__bookings_booking_id"
+      ],
+      "name": "unique_stg_product__bookings_booking_id",
+      "original_file_path": "models/staging/conversion/_conversion__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.unique_stg_product__clicks_click_id.ef5d40417b": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__clicks"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "unique_stg_product__clicks_click_id"
+      ],
+      "name": "unique_stg_product__clicks_click_id",
+      "original_file_path": "models/staging/conversion/_conversion__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.unique_stg_product__search_requests_request_id.89f8a2f456": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__search_requests"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "unique_stg_product__search_requests_request_id"
+      ],
+      "name": "unique_stg_product__search_requests_request_id",
+      "original_file_path": "models/staging/conversion/_conversion__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.unique_stg_product__sessions_session_id.96939cf544": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__sessions"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "unique_stg_product__sessions_session_id"
+      ],
+      "name": "unique_stg_product__sessions_session_id",
+      "original_file_path": "models/staging/conversion/_conversion__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    },
+    "test.flywheel.unique_stg_product__visitors_visitor_id.eda9a776d1": {
+      "config": {
+        "enabled": true,
+        "materialized": "test",
+        "severity": "ERROR",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.flywheel.stg_product__visitors"
+        ]
+      },
+      "fqn": [
+        "flywheel",
+        "staging",
+        "conversion",
+        "unique_stg_product__visitors_visitor_id"
+      ],
+      "name": "unique_stg_product__visitors_visitor_id",
+      "original_file_path": "models/staging/conversion/_conversion__staging.yml",
+      "package_name": "flywheel",
+      "resource_type": "test",
+      "tags": []
+    }
+  },
+  "sources": {
+    "source.flywheel.crm.emails": {
+      "config": {},
+      "fqn": [
+        "flywheel",
+        "staging",
+        "crm",
+        "emails"
+      ],
+      "name": "emails",
+      "original_file_path": "models/staging/_sources.yml",
+      "package_name": "flywheel",
+      "resource_type": "source",
+      "source_name": "crm",
+      "tags": []
+    },
+    "source.flywheel.google_ads.campaign_metrics": {
+      "config": {},
+      "fqn": [
+        "flywheel",
+        "staging",
+        "google_ads",
+        "campaign_metrics"
+      ],
+      "name": "campaign_metrics",
+      "original_file_path": "models/staging/_sources.yml",
+      "package_name": "flywheel",
+      "resource_type": "source",
+      "source_name": "google_ads",
+      "tags": []
+    },
+    "source.flywheel.google_ads.campaigns": {
+      "config": {},
+      "fqn": [
+        "flywheel",
+        "staging",
+        "google_ads",
+        "campaigns"
+      ],
+      "name": "campaigns",
+      "original_file_path": "models/staging/_sources.yml",
+      "package_name": "flywheel",
+      "resource_type": "source",
+      "source_name": "google_ads",
+      "tags": []
+    },
+    "source.flywheel.meta_ads.campaigns": {
+      "config": {},
+      "fqn": [
+        "flywheel",
+        "staging",
+        "meta_ads",
+        "campaigns"
+      ],
+      "name": "campaigns",
+      "original_file_path": "models/staging/_sources.yml",
+      "package_name": "flywheel",
+      "resource_type": "source",
+      "source_name": "meta_ads",
+      "tags": []
+    },
+    "source.flywheel.meta_ads.insights": {
+      "config": {},
+      "fqn": [
+        "flywheel",
+        "staging",
+        "meta_ads",
+        "insights"
+      ],
+      "name": "insights",
+      "original_file_path": "models/staging/_sources.yml",
+      "package_name": "flywheel",
+      "resource_type": "source",
+      "source_name": "meta_ads",
+      "tags": []
+    },
+    "source.flywheel.product.activities": {
+      "config": {},
+      "fqn": [
+        "flywheel",
+        "staging",
+        "product",
+        "activities"
+      ],
+      "name": "activities",
+      "original_file_path": "models/staging/_sources.yml",
+      "package_name": "flywheel",
+      "resource_type": "source",
+      "source_name": "product",
+      "tags": []
+    },
+    "source.flywheel.product.bookings": {
+      "config": {},
+      "fqn": [
+        "flywheel",
+        "staging",
+        "product",
+        "bookings"
+      ],
+      "name": "bookings",
+      "original_file_path": "models/staging/_sources.yml",
+      "package_name": "flywheel",
+      "resource_type": "source",
+      "source_name": "product",
+      "tags": []
+    },
+    "source.flywheel.product.clicks": {
+      "config": {},
+      "fqn": [
+        "flywheel",
+        "staging",
+        "product",
+        "clicks"
+      ],
+      "name": "clicks",
+      "original_file_path": "models/staging/_sources.yml",
+      "package_name": "flywheel",
+      "resource_type": "source",
+      "source_name": "product",
+      "tags": []
+    },
+    "source.flywheel.product.search_requests": {
+      "config": {},
+      "fqn": [
+        "flywheel",
+        "staging",
+        "product",
+        "search_requests"
+      ],
+      "name": "search_requests",
+      "original_file_path": "models/staging/_sources.yml",
+      "package_name": "flywheel",
+      "resource_type": "source",
+      "source_name": "product",
+      "tags": []
+    },
+    "source.flywheel.product.sessions": {
+      "config": {},
+      "fqn": [
+        "flywheel",
+        "staging",
+        "product",
+        "sessions"
+      ],
+      "name": "sessions",
+      "original_file_path": "models/staging/_sources.yml",
+      "package_name": "flywheel",
+      "resource_type": "source",
+      "source_name": "product",
+      "tags": []
+    },
+    "source.flywheel.product.visitors": {
+      "config": {},
+      "fqn": [
+        "flywheel",
+        "staging",
+        "product",
+        "visitors"
+      ],
+      "name": "visitors",
+      "original_file_path": "models/staging/_sources.yml",
+      "package_name": "flywheel",
+      "resource_type": "source",
+      "source_name": "product",
+      "tags": []
+    }
+  }
+}

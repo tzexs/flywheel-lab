@@ -1,0 +1,23 @@
+# Unity Catalog metric view: flywheel.semantic.mv_ad_spend
+version: 1.1
+comment: >
+  Paid media spend by campaign. Includes spend on campaigns missing from the campaign
+  list (P3), so totals match the ad platforms. Owner marketing-analytics.
+source: ${catalog}.marts.fct_ad_spend_daily
+fields:
+  - name: period_date
+    expr: spend_date
+  - name: period_week
+    expr: CAST(DATE_TRUNC('WEEK', spend_date) AS DATE)
+  - name: period_month
+    expr: CAST(DATE_TRUNC('MONTH', spend_date) AS DATE)
+  - name: platform
+    expr: platform
+  - name: objective
+    expr: objective
+  - name: campaign_name
+    expr: campaign_name
+measures:
+  - name: ad_spend_eur
+    expr: SUM(spend_eur)
+    comment: Paid media spend (Google Ads + Meta Ads), converted to EUR.

@@ -1,0 +1,18 @@
+# Unity Catalog metric view: flywheel.semantic.mv_retention
+version: 1.1
+comment: Weekly acquisition cohorts. The period selects cohort weeks. Owner retention-analytics.
+source: ${catalog}.marts.fct_retention_cohorts
+fields:
+  - name: period_date
+    expr: cohort_week
+  - name: period_week
+    expr: CAST(DATE_TRUNC('WEEK', cohort_week) AS DATE)
+  - name: period_month
+    expr: CAST(DATE_TRUNC('MONTH', cohort_week) AS DATE)
+measures:
+  - name: d30_retention
+    expr: SUM(d30_returned_visitors) / NULLIF(SUM(d30_eligible_visitors), 0)
+    comment: Share of a cohort's visitors who came back between day 1 and day 30 (cohorts with 30 days of history).
+  - name: d7_retention
+    expr: SUM(d7_returned_visitors) / NULLIF(SUM(d7_eligible_visitors), 0)
+    comment: Share of a cohort's visitors who came back between day 1 and day 7.

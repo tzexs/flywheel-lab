@@ -1,0 +1,110 @@
+version: 2
+
+models:
+  - name: dim_activities
+    description: One row per activity in the catalog. Also written to data/lake/marts/dim_activities.parquet.
+    columns:
+      - name: activity_id
+        description: Activity id.
+        data_tests: [unique, not_null]
+      - name: destination
+        description: City the activity takes place in.
+        data_tests: [not_null]
+      - name: category
+        description: Activity category (tours, museums, food, day_trips, outdoor, attractions).
+      - name: price_eur
+        description: List price per participant in EUR.
+
+  - name: fct_bookings
+    description: >
+      Grain: one row per booking. Amounts are normalized to EUR (P5). Incremental:
+      the date window comes from vars start_date/end_date (filled by Airflow).
+    columns:
+      - name: booking_id
+        description: Booking id.
+        data_tests: [unique, not_null]
+      - name: visitor_id
+        description: Visitor who booked.
+        data_tests: [not_null]
+      - name: request_id
+        description: Search request that led to the booking; null for bookings not from search.
+      - name: is_search_booking
+        description: True when the booking came from a search request.
+      - name: activity_id
+        description: Booked activity.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_activities'), field: activity_id}
+      - name: destination
+        description: Destination of the booked activity.
+      - name: category
+        description: Category of the booked activity.
+      - name: booked_at
+        description: Booking timestamp (UTC).
+      - name: booking_date
+        description: Booking date (UTC).
+        data_tests: [not_null]
+      - name: gmv_eur
+        description: Gross booking value in EUR (price x participants), converted with the daily fx rate.
+        data_tests: [not_null]
+      - name: net_revenue_eur
+        description: Net revenue (our commission) in EUR.
+        data_tests: [not_null]
+      - name: original_currency
+        description: Currency the booking was recorded in upstream (EUR, or USD in the P5 week).
+        data_tests:
+          - accepted_values:
+              arguments: {values: ["EUR", "USD"]}
+      - name: fx_rate_to_eur
+        description: Rate used to convert from original_currency to EUR (1.0 for EUR).
+        data_tests: [not_null]
+
+  - name: fct_ranking_requests
+    description: >
+      Grain: one row per search request. Ranking quality (NDCG@10) and the outcomes
+      attributed to the request: clicks on its results and bookings whose request_id
+      is this request. Also written to data/lake/marts/fct_ranking_requests.parquet
+      for the PySpark experiment analysis (M4).
+    columns:
+      - name: request_id
+        description: Search request id.
+        data_tests: [unique, not_null]
+      - name: visitor_id
+        description: Visitor who searched. The cluster for clustered standard errors.
+        data_tests: [not_null]
+      - name: session_id
+        description: Session the search happened in.
+      - name: request_ts
+        description: Search timestamp (UTC).
+      - name: request_date
+        description: Search date (UTC).
+        data_tests: [not_null]
+      - name: destination
+        description: Destination searched for.
+      - name: query
+        description: Free-text query.
+      - name: experiment_id
+        description: Experiment the request took part in (rank_v2), null outside experiments.
+      - name: variant
+        description: Experiment variant, A (control) or B (treatment); null outside experiments.
+        data_tests:
+          - accepted_values:
+              arguments: {values: ["A", "B"]}
+      - name: ndcg_at_10
+        description: >
+          NDCG@10 of the ranking shown, from graded relevance labels (gain 2^rel-1,
+          discount log2(pos+1)); 0 when all labels are 0. Rounded to 6 decimals.
+        data_tests: [not_null]
+      - name: n_clicks
+        description: Clicks on this request's results.
+      - name: booked
+        description: True when at least one booking came from this request.
+        data_tests: [not_null]
+      - name: n_bookings
+        description: Bookings that came from this request.
+      - name: gmv_eur
+        description: GMV in EUR of bookings from this request.
+      - name: revenue_eur
+        description: Net revenue in EUR of bookings from this request (0 when none).
+        data_tests: [not_null]

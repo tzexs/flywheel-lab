@@ -1,0 +1,62 @@
+version: 2
+
+models:
+  - name: dim_visitors
+    description: "Grain: one row per visitor. Acquisition attributes plus lifetime activity in the data window."
+    columns:
+      - name: visitor_id
+        description: Visitor id (anonymous; no personal data).
+        data_tests: [unique, not_null]
+      - name: first_seen_at
+        description: Timestamp of the first session (UTC).
+      - name: first_seen_date
+        description: Date of the first session (UTC).
+      - name: cohort_week
+        description: Monday of the week of the first session; the retention cohort.
+        data_tests: [not_null]
+      - name: country
+        description: Country inferred from the first session.
+      - name: device
+        description: Device of the first session (mobile, desktop, tablet).
+      - name: acquisition_channel
+        description: Channel of the first session.
+      - name: acquisition_campaign_id
+        description: Campaign of the first session for paid channels.
+      - name: last_seen_at
+        description: Start of the most recent session.
+      - name: n_sessions
+        description: Sessions in the data window.
+      - name: n_bookings
+        description: Bookings in the data window.
+      - name: is_booker
+        description: True when the visitor booked at least once.
+      - name: first_booking_at
+        description: Timestamp of the first booking.
+      - name: total_gmv_eur
+        description: Sum of GMV in EUR.
+      - name: total_net_revenue_eur
+        description: Sum of net revenue in EUR.
+
+  - name: fct_retention_cohorts
+    description: >
+      Grain: one row per weekly acquisition cohort. D7/D30 retention = share of
+      eligible visitors with a session on day 1..7 (1..30) after their first visit.
+      Eligible = observed for at least 7 (30) full days before the end of the data.
+    columns:
+      - name: cohort_week
+        description: Monday of the week of first visit.
+        data_tests: [unique, not_null]
+      - name: cohort_size
+        description: Visitors whose first visit was in this week.
+      - name: d7_eligible_visitors
+        description: Cohort visitors observed for at least 7 days.
+      - name: d7_returned_visitors
+        description: Eligible visitors who returned on day 1..7.
+      - name: d7_retention_rate
+        description: d7_returned_visitors / d7_eligible_visitors (null if none eligible).
+      - name: d30_eligible_visitors
+        description: Cohort visitors observed for at least 30 days.
+      - name: d30_returned_visitors
+        description: Eligible visitors who returned on day 1..30.
+      - name: d30_retention_rate
+        description: d30_returned_visitors / d30_eligible_visitors (null if none eligible).

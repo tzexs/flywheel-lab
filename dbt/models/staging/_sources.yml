@@ -1,0 +1,61 @@
+version: 2
+
+# Bronze Delta tables written by ingestion/.
+# - DuckDB targets: delta-rs folders read with delta_scan (meta.external_location).
+# - Databricks targets: Unity Catalog tables <catalog>.bronze.<identifier>; dbt-databricks
+#   ignores external_location, dbt-duckdb ignores schema/identifier (external wins).
+# Bronze table name = <source>_<table>, e.g. product_search_requests.
+sources:
+  - name: product
+    schema: bronze
+    description: Product events from the landing zone (synthetic). Partitioned by event_date.
+    config:
+      meta:
+        external_location: "delta_scan('{{ env_var('FLYWHEEL_DATA_DIR', '../data') }}/lake/bronze/product_{name}')"
+    tables:
+      - name: visitors
+        identifier: product_visitors
+      - name: sessions
+        identifier: product_sessions
+      - name: search_requests
+        identifier: product_search_requests
+      - name: clicks
+        identifier: product_clicks
+      - name: bookings
+        identifier: product_bookings
+      - name: activities
+        identifier: product_activities
+
+  - name: crm
+    schema: bronze
+    description: CRM email events from the landing zone (synthetic).
+    config:
+      meta:
+        external_location: "delta_scan('{{ env_var('FLYWHEEL_DATA_DIR', '../data') }}/lake/bronze/crm_{name}')"
+    tables:
+      - name: emails
+        identifier: crm_emails
+
+  - name: google_ads
+    schema: bronze
+    description: Google Ads campaign metrics and campaigns, from the mock Ads API.
+    config:
+      meta:
+        external_location: "delta_scan('{{ env_var('FLYWHEEL_DATA_DIR', '../data') }}/lake/bronze/google_ads_{name}')"
+    tables:
+      - name: campaign_metrics
+        identifier: google_ads_campaign_metrics
+      - name: campaigns
+        identifier: google_ads_campaigns
+
+  - name: meta_ads
+    schema: bronze
+    description: Meta Ads insights and campaigns, from the mock Ads API.
+    config:
+      meta:
+        external_location: "delta_scan('{{ env_var('FLYWHEEL_DATA_DIR', '../data') }}/lake/bronze/meta_ads_{name}')"
+    tables:
+      - name: insights
+        identifier: meta_ads_insights
+      - name: campaigns
+        identifier: meta_ads_campaigns

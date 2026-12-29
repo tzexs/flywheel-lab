@@ -1,0 +1,81 @@
+# dbt profiles for Flywheel Lab. Paths use FLYWHEEL_DATA_DIR (the Makefile sets it to
+# the absolute path of data/); the fallback assumes dbt runs from the dbt/ folder.
+flywheel:
+  target: dev
+  outputs:
+    # Full data. Used by `make dbt`, Airflow and everything downstream (M4, M5).
+    prod:
+      type: duckdb
+      path: "{{ env_var('FLYWHEEL_DATA_DIR', '../data') }}/warehouse.duckdb"
+      extensions: [delta]
+      settings: {TimeZone: UTC}
+      threads: 4
+
+    # Developer target: separate file, sampled by visitor (see macros/sampling.sql).
+    dev:
+      type: duckdb
+      path: "{{ env_var('FLYWHEEL_DATA_DIR', '../data') }}/warehouse_dev.duckdb"
+      extensions: [delta]
+      settings: {TimeZone: UTC}
+      threads: 4
+
+    # Like dev, plus the prod warehouse attached read-only, so `--defer --state`
+    # can read unchanged upstream models from prod instead of rebuilding them.
+    dev_defer:
+      type: duckdb
+      path: "{{ env_var('FLYWHEEL_DATA_DIR', '../data') }}/warehouse_dev.duckdb"
+      extensions: [delta]
+      settings: {TimeZone: UTC}
+      threads: 4
+      attach:
+        - path: "{{ env_var('FLYWHEEL_DATA_DIR', '../data') }}/warehouse.duckdb"
+          alias: warehouse
+          read_only: true
+
+    # CI: like dev (sampled), in its own file.
+    ci:
+      type: duckdb
+      path: "{{ env_var('FLYWHEEL_DATA_DIR', '../data') }}/warehouse_ci.duckdb"
+      extensions: [delta]
+      settings: {TimeZone: UTC}
+      threads: 4
+
+    # --- Databricks (phase 8, ADR 0020) -----------------------------------------------------
+    # Host and warehouse come from the environment (`make dbx-dbt` sets them from the CLI
+    # profile with `python -m dbx.env`). No token in this file: auth_type oauth opens the
+    # browser once, and dbt-databricks caches the OAuth token.
+    # Full data, like prod. Schemas: flywheel.staging / intermediate / marts / reference.
+    databricks:
+      type: databricks
+      catalog: "{{ env_var('FLYWHEEL_CATALOG', 'flywheel') }}"
+      schema: marts
+      host: "{{ env_var('DATABRICKS_HOST', 'set-DATABRICKS_HOST') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH', 'set-DATABRICKS_HTTP_PATH') }}"
+      auth_type: oauth
+      threads: 4
+      session_properties: {timezone: UTC}
+
+    # Sampled dev build in the same catalog, schemas prefixed dev_ (generate_schema_name).
+    databricks_dev:
+      type: databricks
+      catalog: "{{ env_var('FLYWHEEL_CATALOG', 'flywheel') }}"
+      schema: dev_marts
+      host: "{{ env_var('DATABRICKS_HOST', 'set-DATABRICKS_HOST') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH', 'set-DATABRICKS_HTTP_PATH') }}"
+      auth_type: oauth
+      threads: 4
+      session_properties: {timezone: UTC}
+
+    # For Airflow in Docker (no browser): a service principal's OAuth M2M credentials,
+    # DATABRICKS_CLIENT_ID / DATABRICKS_CLIENT_SECRET in .env (never in this file).
+    databricks_sp:
+      type: databricks
+      catalog: "{{ env_var('FLYWHEEL_CATALOG', 'flywheel') }}"
+      schema: marts
+      host: "{{ env_var('DATABRICKS_HOST', 'set-DATABRICKS_HOST') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH', 'set-DATABRICKS_HTTP_PATH') }}"
+      auth_type: oauth  # with client_id + client_secret dbt-databricks uses OAuth M2M
+      client_id: "{{ env_var('DATABRICKS_CLIENT_ID', '') }}"
+      client_secret: "{{ env_var('DATABRICKS_CLIENT_SECRET', '') }}"
+      threads: 4
+      session_properties: {timezone: UTC}

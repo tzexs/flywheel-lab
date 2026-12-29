@@ -1,0 +1,104 @@
+version: 2
+
+models:
+  - name: dim_campaigns
+    description: One row per ad campaign known to the ad platforms (Google Ads, Meta Ads).
+    columns:
+      - name: campaign_id
+        description: Platform campaign id (gads_* for Google Ads, meta_* for Meta Ads).
+        data_tests: [unique, not_null]
+      - name: campaign_name
+        description: Campaign name as configured in the ad platform.
+      - name: platform
+        description: Ad platform, google_ads or meta_ads.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ["google_ads", "meta_ads"]}
+      - name: objective
+        description: Platform-neutral objective (e.g. search, display, sales, traffic, awareness).
+      - name: status
+        description: Campaign status in the ad platform, lowercased.
+
+  - name: fct_ad_spend_daily
+    description: >
+      Grain: one row per (spend_date, campaign_id). Daily paid-media delivery and spend
+      in EUR for both platforms. Incremental: the date window comes from vars
+      start_date/end_date (filled by Airflow).
+    data_tests:
+      - unique_combination:
+          arguments: {columns: ["spend_date", "campaign_id"]}
+    columns:
+      - name: spend_date
+        description: Day of delivery (account time zone = UTC).
+        data_tests: [not_null]
+      - name: campaign_id
+        description: >
+          Campaign that spent. P3: about 2% of rows reference campaigns missing from
+          dim_campaigns (deleted campaigns). The relationships test warns for any
+          orphan and errors above 100 orphan rows; the spend is kept, flagged by
+          is_known_campaign.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_campaigns'), field: campaign_id}
+              config:
+                severity: error
+                warn_if: ">0"
+                error_if: ">100"
+      - name: platform
+        description: Ad platform the spend was reported by.
+        data_tests:
+          - accepted_values:
+              arguments: {values: ["google_ads", "meta_ads"]}
+      - name: campaign_name
+        description: Name from dim_campaigns, or the name reported with the spend (null for deleted campaigns).
+      - name: objective
+        description: Campaign objective from dim_campaigns; null for unknown campaigns.
+      - name: is_known_campaign
+        description: False when campaign_id is missing from dim_campaigns (P3).
+      - name: impressions
+        description: Ad impressions served.
+      - name: clicks
+        description: Ad clicks.
+      - name: spend_eur
+        description: Spend converted to EUR with the daily fx rate, rounded to cents.
+        data_tests: [not_null]
+
+  - name: fct_attribution_last_touch
+    description: >
+      Grain: one row per booking. Last paid touch (session that started from a
+      Google/Meta ad click) of the same visitor within attribution_window_days
+      (default 7) before the booking. Unattributed bookings have null touch columns.
+    columns:
+      - name: booking_id
+        description: Booking being attributed.
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments: {to: ref('fct_bookings'), field: booking_id}
+      - name: visitor_id
+        description: Visitor who booked.
+      - name: booked_at
+        description: Booking timestamp (UTC).
+      - name: booking_date
+        description: Booking date (UTC).
+      - name: gmv_eur
+        description: Gross booking value in EUR.
+      - name: net_revenue_eur
+        description: Net revenue (our commission) in EUR.
+      - name: touch_id
+        description: Session id of the attributed paid touch.
+      - name: touch_at
+        description: Start time of the attributed touch.
+      - name: attributed_platform
+        description: google_ads or meta_ads, null when not attributed.
+        data_tests:
+          - accepted_values:
+              arguments: {values: ["google_ads", "meta_ads"]}
+      - name: attributed_campaign_id
+        description: Campaign of the attributed touch.
+      - name: is_attributed
+        description: True when a paid touch was found in the window.
+        data_tests: [not_null]

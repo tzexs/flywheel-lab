@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: stg_crm__emails
+    description: CRM emails sent, with open and click timestamps. Sampled in non-prod.
+    columns:
+      - name: email_id
+        data_tests: [unique, not_null]
+      - name: visitor_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_product__visitors'), field: visitor_id}
+      - name: campaign_type
+        data_tests:
+          - accepted_values:
+              arguments: {values: ["newsletter", "abandoned_search", "destination_inspiration", "post_booking"]}

@@ -1,0 +1,50 @@
+[project]
+name = "flywheel-lab"
+version = "0.1.0"
+description = "A mini Growth data platform for a fictional travel-experiences marketplace (synthetic data only)."
+requires-python = ">=3.11,<3.12"
+# Exact pins: the lockfile pins transitive deps too, these pins make the
+# direct dependencies readable at a glance.
+dependencies = [
+    "anthropic==2.21.0",
+    "cryptography==48.0.1",
+    "dbt-core==1.12.8",
+    "dbt-databricks==1.13.2",
+    "dbt-duckdb==1.12.0",
+    "deltalake==1.7.0",
+    "duckdb==2.0.0",  # 2.0.1 has no `delta` extension build for osx_amd64 (Intel Macs)
+    "fastapi==0.168.1",
+    "httpx==0.29.0",
+    "numpy==2.4.6",
+    "pyarrow==26.0.1",
+    "pydantic==2.12.5",  # dbt-databricks 1.13 needs pydantic<2.13
+    "pyspark==3.5.7",
+    "pyyaml==6.0.5",
+    "uvicorn==0.58.0",
+]
+
+[dependency-groups]
+dev = [
+    "harlequin==2.18.0",  # terminal SQL IDE for `make warehouse-ui`
+    "pytest==9.2.0",
+    "ruff==0.17.7",
+    "statsmodels==0.15.0",
+]
+
+[tool.uv]
+# This repo is a collection of runnable modules (generator/, ingestion/, ...),
+# not a library to publish. Modules are run with `python -m <module>`.
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["generator/tests", "ingestion/tests", "scripts/tests", "airflow/tests", "experimentation/tests", "semantic/tests", "agents/spark_debugger/tests", "dbx/tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["data", "guia"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]

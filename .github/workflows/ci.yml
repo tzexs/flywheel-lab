@@ -1,0 +1,86 @@
+# CI for Flywheel Lab (spec section 7). Same steps as `make ci`, which runs them locally.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: lint, dbt (sampled), tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.3"
+          enable-cache: true
+      - uses: actions/setup-java@v4  # PySpark (M4, M6)
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: make setup
+      - name: Cache dbt target/ (partial parse) between runs
+        uses: actions/cache@v4
+        with:
+          path: dbt/target
+          key: dbt-target-${{ hashFiles('dbt/**/*.sql', 'dbt/**/*.yml', 'dbt/seeds/**', 'uv.lock') }}
+          restore-keys: dbt-target-
+      # lint, generate, ingest, dbt build --target ci (10% sample), pytest, statsmodels
+      # validation, Spark debugger eval. The LLM benchmark is the job below.
+      - run: make ci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports
+          path: |
+            docs/debugger_eval.md
+            logs/alerts.jsonl
+          if-no-files-found: ignore
+
+  dag-integrity:
+    name: Airflow DAG integrity (in the Airflow image)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.3"
+          enable-cache: true
+      - run: make airflow-build
+      - run: make airflow-test
+
+  benchmark:
+    name: M5 benchmark (only with ANTHROPIC_API_KEY)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    needs: test
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      FLYWHEEL_LLM_MODEL: ${{ vars.FLYWHEEL_LLM_MODEL || 'claude-opus-5-5' }}
+    steps:
+      - uses: actions/checkout@v4
+        if: env.ANTHROPIC_API_KEY != ''
+      - uses: astral-sh/setup-uv@v6
+        if: env.ANTHROPIC_API_KEY != ''
+        with:
+          version: "0.13.3"
+          enable-cache: true
+      - name: Build the full warehouse and run the 40 questions (fails below 90%)
+        if: env.ANTHROPIC_API_KEY != ''
+        run: make setup generate ingest dbt benchmark
+      - name: Skipped
+        if: env.ANTHROPIC_API_KEY == ''
+        run: echo "No ANTHROPIC_API_KEY secret; the deterministic benchmark checks ran in the test job."
+      - uses: actions/upload-artifact@v4
+        if: env.ANTHROPIC_API_KEY != ''
+        with:
+          name: benchmark-results
+          path: docs/benchmark_results.md

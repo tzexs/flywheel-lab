@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: stg_google_ads__campaign_metrics
+    description: Google Ads daily campaign metrics, renamed. Spend in micros of the account currency.
+    columns:
+      - name: spend_date
+        data_tests: [not_null]
+      - name: campaign_id
+        data_tests: [not_null]
+      - name: spend_micros
+        data_tests: [not_null]
+      - name: currency
+        data_tests:
+          - accepted_values:
+              arguments: {values: ["EUR", "USD"]}
+
+  - name: stg_meta_ads__insights
+    description: Meta Ads daily campaign insights, renamed; spend converted from units to micros.
+    columns:
+      - name: spend_date
+        data_tests: [not_null]
+      - name: campaign_id
+        data_tests: [not_null]
+      - name: spend_micros
+        data_tests: [not_null]
+      - name: currency
+        data_tests:
+          - accepted_values:
+              arguments: {values: ["EUR", "USD"]}
+
+  - name: stg_ads__campaigns
+    description: Campaigns from both ad platforms in one shape.
+    columns:
+      - name: campaign_id
+        data_tests: [unique, not_null]
+      - name: platform
+        data_tests:
+          - accepted_values:
+              arguments: {values: ["google_ads", "meta_ads"]}

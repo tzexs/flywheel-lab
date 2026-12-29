@@ -1,0 +1,21 @@
+# Unity Catalog metric view: flywheel.semantic.mv_visitors
+version: 1.1
+comment: Visitors by first visit. Owner retention-analytics.
+source: ${catalog}.marts.dim_visitors
+fields:
+  - name: period_date
+    expr: first_seen_date
+  - name: period_week
+    expr: CAST(DATE_TRUNC('WEEK', first_seen_date) AS DATE)
+  - name: period_month
+    expr: CAST(DATE_TRUNC('MONTH', first_seen_date) AS DATE)
+  - name: country
+    expr: country
+  - name: device
+    expr: device
+  - name: acquisition_channel
+    expr: acquisition_channel
+measures:
+  - name: new_visitors
+    expr: COUNT(1)
+    comment: Visitors seen for the first time in the period.
